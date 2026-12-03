@@ -91,7 +91,7 @@ public partial class XemuGameInfoPage : UserControl
     {
         if (e.PropertyName == nameof(GameEntry.BoxArtPath))
         {
-            SetFrontArtwork(_game.BoxArtPath, refresh: true);
+            SetFrontArtwork(_game.BoxArtPath, true);
         }
         else if (e.PropertyName == nameof(GameEntry.Name))
         {
@@ -198,7 +198,7 @@ public partial class XemuGameInfoPage : UserControl
     {
         try
         {
-            await _metadata.DownloadBoxArtAsync(titleId, refresh: true);
+            await _metadata.DownloadBoxArtAsync(titleId, true);
             string? artworkPath = _metadata.GetBoxArtPath(titleId);
             if (artworkPath == null)
             {
@@ -380,8 +380,7 @@ public partial class XemuGameInfoPage : UserControl
         GameIdTextBox.Text = _game.Tag ?? _game.TitleId ?? string.Empty;
         GameDetailsText.Text = string.Join(Environment.NewLine, new[]
         {
-            _game.CompatibilityStatus == null ? null : $"Compatibility: {_game.CompatibilityStatus}",
-            _game.Tag == null ? null : $"XDB Tag: {_game.Tag}",
+            _game.CompatibilityStatus == null ? null : $"Compatibility: {_game.CompatibilityStatus}", _game.Tag == null ? null : $"XDB Tag: {_game.Tag}",
             _game.PlaytimeDisplay.Length == 0 ? "Playtime: None recorded" : _game.PlaytimeDisplay, $"Last played: {_game.LastPlayed?.ToString("g") ?? "Never"}",
             $"File: {_game.FilePath}"
         }.Where(value => value != null));

@@ -433,10 +433,7 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
         return (name, rating, titleId, tag);
     }
 
-    public void CancelLookup()
-    {
-        StatusMessage = "Match not kept; game information was not changed.";
-    }
+    public void CancelLookup() => StatusMessage = "Match not kept; game information was not changed.";
 
     public async Task ApplyLookupAsync((string? Name, string? Rating, string? TitleId, string? Tag) match)
     {
@@ -472,7 +469,7 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
     {
         try
         {
-            await _metadata.DownloadBoxArtAsync(artworkLookupKey, refresh: true);
+            await _metadata.DownloadBoxArtAsync(artworkLookupKey, true);
             string? artworkPath = _metadata.GetBoxArtPath(artworkLookupKey);
             if (artworkPath == null)
             {
