@@ -1,0 +1,239 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:XemuXManager.BigScreen.ViewModels"
+             x:Class="XemuXManager.BigScreen.Views.BigScreenXemuSettingsView"
+             x:DataType="vm:BigScreenXemuSettingsViewModel">
+    <Grid RowDefinitions="Auto,*,Auto"
+          RowSpacing="12">
+        <Grid ColumnDefinitions="*,Auto"
+              ColumnSpacing="16">
+            <StackPanel Spacing="3">
+                <TextBlock Text="{Binding PageTitle}"
+                           FontSize="24"
+                           FontWeight="Bold" />
+                <TextBlock Text="{Binding PageInstructions}"
+                           Classes="text-secondary"
+                           FontSize="13"
+                           Opacity="0.8" />
+            </StackPanel>
+            <Button x:Name="ResetDefaultsButton"
+                    Grid.Column="1"
+                    Classes="reset-defaults"
+                    Classes.selected="{Binding IsResetDefaultsSelected}"
+                    Content="Reset to Xemu Defaults"
+                    IsVisible="{Binding IsPerGame}"
+                    VerticalAlignment="Center"
+                    Click="OnResetDefaultsClick" />
+        </Grid>
+        <ScrollViewer x:Name="SettingsScrollViewer"
+                      Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="SettingsItems"
+                          ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:BigScreenXemuSettingRow">
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="{Binding SectionTitle}"
+                                       IsVisible="{Binding HasSectionTitle}"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                       Margin="4,12,0,2" />
+                            <Border Classes="setting-row"
+                                    Classes.selected="{Binding IsSelected}"
+                                    ToolTip.Tip="{Binding Description}"
+                                    PointerPressed="OnRowPointerPressed"
+                                    Padding="18,12"
+                                    Margin="0,0,0,4"
+                                    CornerRadius="8">
+                                <Grid ColumnDefinitions="*,Auto"
+                                      ColumnSpacing="20">
+                                    <StackPanel Spacing="5"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Label}"
+                                                   FontSize="17"
+                                                   FontWeight="SemiBold"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Description}"
+                                                   Classes="text-secondary"
+                                                   IsVisible="{Binding IsSelected}"
+                                                   FontSize="13"
+                                                   Opacity="0.82"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                Spacing="14"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding DisplayValue}"
+                                                   IsVisible="{Binding IsToggle}"
+                                                   MinWidth="100"
+                                                   TextAlignment="Right"
+                                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                                   FontWeight="Bold"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding DisplayValue}"
+                                                   IsVisible="{Binding IsComboBox}"
+                                                   MinWidth="180"
+                                                   TextAlignment="Right"
+                                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                                   FontWeight="Bold"
+                                                   VerticalAlignment="Center" />
+                                        <StackPanel IsVisible="{Binding IsPath}"
+                                                    Spacing="4"
+                                                    HorizontalAlignment="Right"
+                                                    MaxWidth="520">
+                                            <TextBlock Text="{Binding PathValue}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       TextAlignment="Right"
+                                                       MaxWidth="500" />
+                                            <TextBlock Text="[A] Browse"
+                                                       IsVisible="{Binding ShowBrowseHint}"
+                                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                                       FontSize="12"
+                                                       HorizontalAlignment="Right" />
+                                        </StackPanel>
+                                        <TextBox Text="{Binding TextValue, Mode=TwoWay}"
+                                                 IsVisible="{Binding IsText}"
+                                                 IsReadOnly="{Binding IsTextReadOnly}"
+                                                 MinWidth="280"
+                                                 MaxWidth="500"
+                                                 VerticalAlignment="Center" />
+                                        <TextBlock Text="D-PAD: Change  ·  A: Confirm  ·  B: Cancel"
+                                                   IsVisible="{Binding IsEditing}"
+                                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                                   FontSize="12"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Text="*"
+                                                   IsVisible="{Binding IsDirty}"
+                                                   Foreground="#FFFFD54F"
+                                                   FontSize="22"
+                                                   FontWeight="Bold"
+                                                   VerticalAlignment="Center"
+                                                   ToolTip.Tip="Unsaved change" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <Grid Grid.Row="2"
+              ColumnDefinitions="*,Auto"
+              ColumnSpacing="12">
+            <Border Background="#CC8B1E1E"
+                    CornerRadius="6"
+                    Padding="12,8"
+                    IsVisible="{Binding HasStatusMessage}">
+                <TextBlock Text="{Binding StatusMessage}"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                           TextWrapping="Wrap" />
+            </Border>
+            <Border Grid.Column="1"
+                    Background="#CC2E7D32"
+                    CornerRadius="6"
+                    Padding="12,8"
+                    IsVisible="{Binding IsSaveNotificationVisible}">
+                <TextBlock Text="{Binding SaveNotificationMessage}"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                           FontWeight="SemiBold"
+                           TextWrapping="Wrap" />
+            </Border>
+        </Grid>
+        <Border Grid.RowSpan="3"
+                Background="#D8000000"
+                IsVisible="{Binding IsResetDefaultsConfirmationOpen}">
+            <Border MaxWidth="700"
+                    Padding="26"
+                    Background="#F0101410"
+                    BorderBrush="#FF5CCB1F"
+                    BorderThickness="2"
+                    CornerRadius="12"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Reset to Xemu Defaults?"
+                               FontSize="24"
+                               FontWeight="Bold" />
+                    <TextBlock Text="This clears this game's Boot ROM, BIOS (flash ROM), and HDD path settings. It does not delete those files."
+                               FontSize="16"
+                               TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                Spacing="12">
+                        <Button Classes="reset-confirmation"
+                                Classes.selected="{Binding IsResetDefaultsCancelSelected}"
+                                Content="Cancel"
+                                Click="OnCancelResetDefaultsClick" />
+                        <Button Classes="reset-confirmation"
+                                Classes.selected="{Binding IsResetDefaultsConfirmSelected}"
+                                Content="Reset Defaults"
+                                Click="OnConfirmResetDefaultsClick" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+    <UserControl.Styles>
+        <Style Selector="Border.setting-row">
+            <Setter Property="Background"
+                    Value="#33101410" />
+            <Setter Property="BorderBrush"
+                    Value="#554F8F2B" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+        </Style>
+        <Style Selector="Border.setting-row.selected">
+            <Setter Property="Background"
+                    Value="#664A6B2B" />
+            <Setter Property="BorderBrush"
+                    Value="#FF5CCB1F" />
+            <Setter Property="BorderThickness"
+                    Value="2" />
+        </Style>
+        <Style Selector="Button.reset-defaults">
+            <Setter Property="MinHeight"
+                    Value="48" />
+            <Setter Property="Padding"
+                    Value="14,8" />
+            <Setter Property="Background"
+                    Value="#CC111611" />
+            <Setter Property="BorderBrush"
+                    Value="#665CCB1F" />
+        </Style>
+        <Style Selector="Button.reset-defaults.selected">
+            <Setter Property="Background"
+                    Value="#664A6B2B" />
+            <Setter Property="BorderBrush"
+                    Value="#FF5CCB1F" />
+            <Setter Property="BorderThickness"
+                    Value="2" />
+        </Style>
+        <Style Selector="Button.reset-confirmation">
+            <Setter Property="MinWidth"
+                    Value="150" />
+            <Setter Property="MinHeight"
+                    Value="48" />
+            <Setter Property="Padding"
+                    Value="14,8" />
+            <Setter Property="Background"
+                    Value="#CC111611" />
+            <Setter Property="BorderBrush"
+                    Value="#665CCB1F" />
+        </Style>
+        <Style Selector="Button.reset-confirmation.selected">
+            <Setter Property="Background"
+                    Value="#664A6B2B" />
+            <Setter Property="BorderBrush"
+                    Value="#FF5CCB1F" />
+            <Setter Property="BorderThickness"
+                    Value="2" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="MinHeight"
+                    Value="42" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

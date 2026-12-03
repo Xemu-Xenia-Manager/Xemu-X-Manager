@@ -1,0 +1,62 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:style="using:FluentAvalonia.Styling"
+             x:Class="XemuXManager.BigScreen.App"
+             RequestedThemeVariant="Light">
+    <Application.Styles>
+        <style:FluentAvaloniaTheme PreferSystemTheme="False"
+                                   PreferUserAccentColor="False" />
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style Selector="TextBlock[FontWeight=Bold]">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+        </Style>
+        <Style Selector="TextBlock[FontWeight=SemiBold]">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+        </Style>
+        <Style Selector="TextBlock.text-secondary">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <Style Selector="TextBlock.text-muted">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TextFillColorTertiaryBrush}" />
+        </Style>
+        <Style Selector="TextBlock.text-accent">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style Selector="ComboBoxItem">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style Selector="RadioButton">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style Selector="ToggleButton">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+    </Application.Styles>
+</Application>

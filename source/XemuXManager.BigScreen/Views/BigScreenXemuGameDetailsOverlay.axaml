@@ -1,0 +1,152 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="XemuXManager.BigScreen.Views.BigScreenXemuGameDetailsOverlay">
+    <Grid>
+        <Border Background="#D8000000" />
+        <Border Margin="28"
+                Padding="22"
+                Background="#F0101410"
+                BorderBrush="#995CCB1F"
+                BorderThickness="2"
+                CornerRadius="14">
+            <Grid RowDefinitions="Auto,*"
+                  RowSpacing="16">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="Game Details"
+                                   FontSize="26"
+                                   FontWeight="Bold" />
+                        <TextBlock x:Name="GameTitleText"
+                                   FontSize="15"
+                                   Opacity="0.8"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button x:Name="CloseButton"
+                            Grid.Column="1"
+                            Content="Close"
+                            MinWidth="100"
+                            Click="OnCloseClick" />
+                </Grid>
+                <Grid Grid.Row="1"
+                      ColumnDefinitions="240,*"
+                      ColumnSpacing="16">
+                    <StackPanel Spacing="12">
+                        <Button x:Name="GameInfoTabButton"
+                                Classes="details-tab"
+                                Content="Game Info"
+                                Click="OnGameInfoTabClick" />
+                        <Button x:Name="PerGameSettingsTabButton"
+                                Classes="details-tab"
+                                Content="Per Game Settings"
+                                Click="OnPerGameSettingsTabClick" />
+                        <TextBlock x:Name="TabSelectionInstructions"
+                                   Text="Use D-pad / left stick to choose a tab, then press A. B closes."
+                                   Classes="text-secondary"
+                                   IsVisible="False"
+                                   Margin="4,8,4,0"
+                                   FontSize="13"
+                                   Opacity="0.8"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Border Grid.Column="1"
+                            Background="#AA080B08"
+                            BorderBrush="#665CCB1F"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                        <Grid>
+                            <StackPanel x:Name="TabSelectionMessage"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Spacing="10"
+                                        IsVisible="False">
+                                <TextBlock Text="Choose a tab"
+                                           FontSize="24"
+                                           FontWeight="Bold"
+                                           HorizontalAlignment="Center" />
+                                <TextBlock Text="Game Info and Per Game Settings are available on the left."
+                                           Classes="text-secondary"
+                                           FontSize="15"
+                                           Opacity="0.8"
+                                           HorizontalAlignment="Center" />
+                            </StackPanel>
+                            <ContentControl x:Name="GameInfoHost"
+                                            IsVisible="False" />
+                            <ContentControl x:Name="PerGameSettingsHost"
+                                            IsVisible="False" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="MinHeight"
+                    Value="48" />
+            <Setter Property="Background"
+                    Value="#CC111611" />
+            <Setter Property="BorderBrush"
+                    Value="#665CCB1F" />
+        </Style>
+        <Style Selector="Button.details-tab">
+            <Setter Property="MinHeight"
+                    Value="64" />
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Left" />
+            <Setter Property="FontSize"
+                    Value="17" />
+        </Style>
+        <Style Selector="Button.details-tab.selected">
+            <Setter Property="Background"
+                    Value="#664A6B2B" />
+            <Setter Property="BorderBrush"
+                    Value="#FF5CCB1F" />
+            <Setter Property="BorderThickness"
+                    Value="2" />
+        </Style>
+        <Style Selector="Button.details-tab.active">
+            <Setter Property="Background"
+                    Value="#884A6B2B" />
+            <Setter Property="BorderBrush"
+                    Value="#FF5CCB1F" />
+            <Setter Property="BorderThickness"
+                    Value="3" />
+        </Style>
+        <Style Selector="Button:focus">
+            <Setter Property="Background"
+                    Value="#664A6B2B" />
+            <Setter Property="BorderBrush"
+                    Value="#FF5CCB1F" />
+            <Setter Property="BorderThickness"
+                    Value="2" />
+        </Style>
+        <Style Selector="TextBox:focus">
+            <Setter Property="Background"
+                    Value="#331A2815" />
+            <Setter Property="BorderBrush"
+                    Value="#FF5CCB1F" />
+            <Setter Property="BorderThickness"
+                    Value="2" />
+        </Style>
+        <Style Selector="ComboBox:focus">
+            <Setter Property="Background"
+                    Value="#331A2815" />
+            <Setter Property="BorderBrush"
+                    Value="#FF5CCB1F" />
+            <Setter Property="BorderThickness"
+                    Value="2" />
+        </Style>
+        <Style Selector="CheckBox:focus">
+            <Setter Property="Background"
+                    Value="#664A6B2B" />
+            <Setter Property="BorderBrush"
+                    Value="#FF5CCB1F" />
+            <Setter Property="BorderThickness"
+                    Value="2" />
+        </Style>
+        <Style Selector="Slider:focus">
+            <Setter Property="Foreground"
+                    Value="#FF5CCB1F" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

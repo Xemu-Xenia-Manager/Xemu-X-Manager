@@ -1,0 +1,179 @@
+name: Build
+on:
+  workflow_call:
+    inputs:
+      release_type:
+        type: string
+        required: true
+    outputs:
+      version_tag:
+        value: ${{ jobs.build.outputs.version_tag }}
+      commit_sha_short:
+        value: ${{ jobs.build.outputs.commit_sha_short }}
+      artifact_name:
+        value: ${{ jobs.build.outputs.artifact_name }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      version_tag: ${{ steps.get_version_info.outputs.VERSION_TAG }}
+      commit_sha_short: ${{ steps.get_version_info.outputs.COMMIT_SHA_SHORT }}
+      artifact_name: xemu_x_manager_${{ inputs.release_type }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore XemuXManager.sln
+
+      - name: Test
+        run: dotnet test XemuXManager.sln -c Release
+
+      - name: Get build version
+        id: get_version_info
+        shell: pwsh
+        run: |
+          $currentDate = Get-Date -Format "yyyy-MM-dd"
+          $sha = git log -1 --pretty=%H
+          $shortSha = $sha.Substring(0, 7)
+          $versionTag = "$currentDate-$shortSha"
+          if ("${{ inputs.release_type }}" -eq "experimental") {
+            $versionTag += "-exp"
+          }
+
+          "COMMIT_SHA_SHORT=$shortSha" >> $env:GITHUB_OUTPUT
+          "VERSION_TAG=$versionTag" >> $env:GITHUB_OUTPUT
+
+      - name: Publish the app
+        shell: pwsh
+        run: >
+          $defineConstants = if ("${{ inputs.release_type }}" -eq "experimental") { "-p:DefineConstants=`"EXPERIMENTAL_BUILD`"" } else { "" };
+          dotnet publish -c Release -r win-x64 --self-contained false
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:InformationalVersion="${{ steps.get_version_info.outputs.VERSION_TAG }}"
+          $defineConstants
+          -o publish/desktop
+          source/XemuXManager/XemuXManager.csproj
+
+      - name: Publish the BigScreen app
+        shell: pwsh
+        run: >
+          dotnet publish -c Release -r win-x64 --self-contained false
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:InformationalVersion="${{ steps.get_version_info.outputs.VERSION_TAG }}"
+          -o publish/desktop
+          source/XemuXManager.BigScreen/XemuXManager.BigScreen.csproj
+
+      - name: Publish self-contained desktop app
+        shell: pwsh
+        run: >
+          dotnet publish -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:InformationalVersion="${{ steps.get_version_info.outputs.VERSION_TAG }}"
+          $defineConstants
+          -o publish/portable
+          source/XemuXManager/XemuXManager.csproj
+
+      - name: Publish self-contained BigScreen app
+        shell: pwsh
+        run: >
+          dotnet publish -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:InformationalVersion="${{ steps.get_version_info.outputs.VERSION_TAG }}"
+          -o publish/portable
+          source/XemuXManager.BigScreen/XemuXManager.BigScreen.csproj
+
+      - name: Rename release executables
+        shell: pwsh
+        run: |
+          Move-Item publish/desktop/XemuXManager.exe publish/desktop/xemu-x-manager.exe
+          Move-Item publish/desktop/XemuXManager.BigScreen.exe publish/desktop/xemu-x-manager-bigscreen.exe
+          Move-Item publish/portable/XemuXManager.exe publish/portable/xemu-x-manager.exe
+          Move-Item publish/portable/XemuXManager.BigScreen.exe publish/portable/xemu-x-manager-bigscreen.exe
+
+      - name: Publish compatibility launchers
+        shell: pwsh
+        run: |
+          dotnet publish -c Release -r win-x64 --self-contained true `
+            -p:PublishAot=true `
+            -o publish/compatibility `
+            source/XemuXManager.CompatibilityLauncher/XemuXManager.CompatibilityLauncher.csproj
+
+          $launcher = "publish/compatibility/XemuXManager.CompatibilityLauncher.exe"
+          Copy-Item $launcher publish/desktop/XeniaManager.exe
+          Copy-Item $launcher publish/desktop/XeniaManager.BigScreen.exe
+          Copy-Item $launcher publish/desktop/xemu-xenia-manager.exe
+          Copy-Item $launcher publish/desktop/xemu-xenia-manager-bigscreen.exe
+          Copy-Item $launcher publish/portable/XeniaManager.exe
+          Copy-Item $launcher publish/portable/XeniaManager.BigScreen.exe
+          Copy-Item $launcher publish/portable/xemu-xenia-manager.exe
+          Copy-Item $launcher publish/portable/xemu-xenia-manager-bigscreen.exe
+
+      - name: Verify release executables
+        shell: pwsh
+        run: |
+          $expected = @(
+            "xemu-x-manager.exe",
+            "xemu-x-manager-bigscreen.exe",
+            "XeniaManager.exe",
+            "XeniaManager.BigScreen.exe",
+            "xemu-xenia-manager.exe",
+            "xemu-xenia-manager-bigscreen.exe"
+          )
+          foreach ($directory in @("publish/desktop", "publish/portable")) {
+            foreach ($name in $expected) {
+              if (-not (Test-Path (Join-Path $directory $name))) {
+                throw "Expected executable not found: $directory/$name"
+              }
+            }
+          }
+
+      - name: Smoke-test release archives
+        shell: pwsh
+        run: |
+          $archiveDirectory = Join-Path $env:RUNNER_TEMP "xemu-package-smoke-$([Guid]::NewGuid().ToString('N'))"
+          New-Item -ItemType Directory -Path $archiveDirectory | Out-Null
+          try {
+            $desktopArchive = Join-Path $archiveDirectory "xemu_x_manager.zip"
+            $portableArchive = Join-Path $archiveDirectory "xemu_x_manager_portable.zip"
+            Compress-Archive -Path "publish/desktop/*" -DestinationPath $desktopArchive
+            Compress-Archive -Path "publish/portable/*" -DestinationPath $portableArchive
+            .\scripts\smoke_test_release.ps1 -ArchivePaths @($desktopArchive, $portableArchive)
+          }
+          finally {
+            if (Test-Path -LiteralPath $archiveDirectory) {
+              Remove-Item -LiteralPath $archiveDirectory -Recurse -Force
+            }
+          }
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: xemu_x_manager_${{ inputs.release_type }}
+          path: |
+            publish/desktop/*.exe
+            publish/desktop/xdb_mapping.json
+            publish/desktop/assets/**
+          if-no-files-found: error
+
+      - name: Upload self-contained artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: xemu_x_manager_${{ inputs.release_type }}_portable
+          path: |
+            publish/portable/*.exe
+            publish/portable/xdb_mapping.json
+            publish/portable/assets/**
+          if-no-files-found: error

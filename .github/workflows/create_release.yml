@@ -1,0 +1,153 @@
+name: Create release
+permissions:
+  contents: write
+  actions: read
+
+on:
+  workflow_call:
+    inputs:
+      version_tag:
+        type: string
+        required: true
+      commit_sha_short:
+        type: string
+        required: true
+      release_type:
+        type: string
+        required: true
+
+jobs:
+  create_release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Download artifact
+        uses: actions/download-artifact@v6
+        with:
+          name: xemu_x_manager_${{ inputs.release_type }}
+          path: xemu_x_manager
+
+      - name: Download self-contained artifact
+        uses: actions/download-artifact@v6
+        with:
+          name: xemu_x_manager_${{ inputs.release_type }}_portable
+          path: xemu_x_manager_portable
+
+      - name: Package release archives
+        run: Compress-Archive -Path .\xemu_x_manager\* -DestinationPath .\xemu_x_manager.zip
+        shell: pwsh
+
+      - name: Package self-contained archive
+        run: Compress-Archive -Path .\xemu_x_manager_portable\* -DestinationPath .\xemu_x_manager_portable.zip
+        shell: pwsh
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+
+      # Experimental release
+      - name: Get latest experimental release
+        id: get_experimental_release
+        if: inputs.release_type == 'experimental'
+        uses: octokit/request-action@v2.x
+        with:
+          route: GET /repos/${{ github.repository }}/releases?per_page=100
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        continue-on-error: true
+
+      - name: Generate experimental changelog
+        id: generate_experimental_changelog
+        if: inputs.release_type == 'experimental'
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $lastCommitSha = ""
+          if ("${{ steps.get_experimental_release.outputs.status }}" -eq "200") {
+            $jsonData = @'
+          ${{ steps.get_experimental_release.outputs.data }}
+          '@
+            $releases = $jsonData | ConvertFrom-Json
+            $latestExperimentalRelease = $releases |
+              Where-Object { $_.prerelease -and -not $_.draft } |
+              Select-Object -First 1
+            if ($latestExperimentalRelease -and $latestExperimentalRelease.tag_name -match '\d{4}-\d{2}-\d{2}-([a-f0-9]{7})-exp$') {
+              $lastCommitSha = $matches[1]
+            }
+          }
+          python ./scripts/generate_changelog.py $lastCommitSha --debug
+
+      - name: Check if experimental release exists
+        id: check_experimental_release
+        if: inputs.release_type == 'experimental'
+        uses: octokit/request-action@v2.x
+        with:
+          route: GET /repos/${{ github.repository }}/releases/tags/${{ inputs.version_tag }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        continue-on-error: true
+
+      # Stable release
+      - name: Get latest stable release
+        id: get_stable_release
+        if: inputs.release_type == 'stable'
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $url = "https://api.github.com/repos/${{ github.repository }}/releases/latest"
+          $headers = @{
+            "Accept" = "application/vnd.github+json"
+            "Authorization" = "Bearer ${{ github.token }}"
+            "X-GitHub-Api-Version" = "2022-11-28"
+          }
+          try {
+            $response = Invoke-RestMethod -Uri $url -Headers $headers -ErrorAction Stop
+            "LATEST_RELEASE_TAG=$($response.tag_name)" >> $env:GITHUB_ENV
+            "LATEST_RELEASE_FOUND=true" >> $env:GITHUB_ENV
+          } catch {
+            "LATEST_RELEASE_FOUND=false" >> $env:GITHUB_ENV
+          }
+
+      - name: Generate stable changelog
+        id: generate_stable_changelog
+        if: inputs.release_type == 'stable' && env.LATEST_RELEASE_FOUND == 'true'
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $lastCommitSha = ""
+          if ("${{ env.LATEST_RELEASE_FOUND }}" -eq "true") {
+            $lastCommitSha = git rev-list -n 1 "${{ env.LATEST_RELEASE_TAG }}" 2>$null
+          }
+          python ./scripts/generate_changelog.py $lastCommitSha --debug
+
+      - name: Create experimental release
+        if: inputs.release_type == 'experimental' && steps.check_experimental_release.outputs.status != '200'
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ github.token }}
+          tag_name: ${{ inputs.version_tag }}
+          name: Experimental ${{ inputs.version_tag }}
+          body: ${{ env.CHANGELOG }}
+          prerelease: true
+          make_latest: false
+          files: |
+            xemu_x_manager.zip
+            xemu_x_manager_portable.zip
+
+      - name: Create stable release
+        if: inputs.release_type == 'stable'
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ github.token }}
+          tag_name: ${{ inputs.version_tag }}
+          name: Version ${{ inputs.version_tag }}
+          body: ${{ env.CHANGELOG }}
+          draft: true
+          files: |
+            xemu_x_manager.zip
+            xemu_x_manager_portable.zip

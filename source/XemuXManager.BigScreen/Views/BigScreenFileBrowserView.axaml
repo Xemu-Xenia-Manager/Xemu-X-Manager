@@ -1,0 +1,132 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:XemuXManager.BigScreen.ViewModels"
+             x:Class="XemuXManager.BigScreen.Views.BigScreenFileBrowserView"
+             x:DataType="vm:BigScreenFileBrowserViewModel">
+    <Border Padding="26"
+            Background="#F0101410"
+            BorderBrush="#995CCB1F"
+            BorderThickness="2"
+            CornerRadius="14">
+        <Grid RowDefinitions="Auto,Auto,*,Auto"
+              RowSpacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="{Binding SettingName, FallbackValue='Choose a path'}"
+                               FontSize="26"
+                               FontWeight="Bold" />
+                    <TextBlock Text="{Binding CurrentPathLabel}"
+                               Classes="text-secondary"
+                               FontSize="14"
+                               Opacity="0.8"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <TextBlock Grid.Column="1"
+                           Text="A: Open    B: Back"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                           FontWeight="SemiBold" />
+            </Grid>
+            <TextBlock Grid.Row="1"
+                       Text="{Binding StatusMessage}"
+                       Foreground="#FFFFB4A9"
+                       IsVisible="{Binding HasStatusMessage}" />
+            <Border Grid.Row="2"
+                    Background="#AA080B08"
+                    BorderBrush="#443F8F2B"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <ListBox x:Name="EntriesList"
+                         ItemsSource="{Binding Entries}"
+                         SelectedItem="{Binding SelectedEntry, Mode=OneWay}"
+                         SelectionMode="Single"
+                         SelectionChanged="OnSelectionChanged"
+                         Background="Transparent">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BigScreenFileBrowserEntry">
+                            <Border Classes="browser-entry"
+                                    Classes.selected="{Binding IsSelected}"
+                                    Padding="14,10"
+                                    MinHeight="52"
+                                    CornerRadius="6"
+                                    ToolTip.Tip="{Binding FullPath}">
+                                <Grid ColumnDefinitions="48,*,Auto">
+                                    <TextBlock Grid.Column="0"
+                                               Text="DIR"
+                                               IsVisible="{Binding IsDirectory}"
+                                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="0"
+                                               Text="FILE"
+                                               IsVisible="{Binding !IsDirectory}"
+                                               Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                               Opacity="0.65"
+                                               FontSize="11"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Name}"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2"
+                                               Text="›"
+                                               IsVisible="{Binding IsDirectory}"
+                                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                               FontSize="22"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+            <Grid Grid.Row="3"
+                  ColumnDefinitions="*,Auto,Auto,Auto"
+                  ColumnSpacing="12">
+                <TextBlock Text="Loading..."
+                           IsVisible="{Binding IsLoading}"
+                           Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                           VerticalAlignment="Center"
+                           Opacity="0.8" />
+                <Button Grid.Column="1"
+                        Content="Use This Folder"
+                        IsVisible="{Binding IsSelectFolderVisible}"
+                        Click="OnSelectFolderClick" />
+                <Button Grid.Column="2"
+                        Content="Open / Select"
+                        MinWidth="150"
+                        Click="OnActivateClick" />
+                <Button Grid.Column="3"
+                        Content="Cancel"
+                        MinWidth="110"
+                        Click="OnCancelClick" />
+            </Grid>
+        </Grid>
+    </Border>
+    <UserControl.Styles>
+        <Style Selector="Border.browser-entry">
+            <Setter Property="Background"
+                    Value="#33101410" />
+            <Setter Property="BorderBrush"
+                    Value="#004F8F2B" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+        </Style>
+        <Style Selector="Border.browser-entry.selected">
+            <Setter Property="Background"
+                    Value="#443F8F2B" />
+            <Setter Property="BorderBrush"
+                    Value="#FF5CCB1F" />
+            <Setter Property="BorderThickness"
+                    Value="2" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="MinHeight"
+                    Value="48" />
+            <Setter Property="Background"
+                    Value="#CC111611" />
+            <Setter Property="BorderBrush"
+                    Value="#665CCB1F" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

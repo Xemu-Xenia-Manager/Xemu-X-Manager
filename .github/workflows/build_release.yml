@@ -1,0 +1,101 @@
+name: Build release
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    paths:
+      - "source/**"
+      - "tests/**"
+      - "scripts/**"
+      - ".github/workflows/**"
+
+  push:
+    branches:
+      - main
+      - dev
+    paths:
+      - "source/**"
+      - "tests/**"
+      - "scripts/**"
+      - ".github/workflows/**"
+
+  workflow_dispatch:
+    inputs:
+      create_stable_release:
+        description: "Create stable release (in addition to experimental)"
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  lint:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore XemuXManager.sln
+
+      - name: Lint and verify formatting is clean
+        run: python scripts/lint.py --install --pin-version --check
+
+  build_experimental:
+    needs: lint
+    if: needs.lint.result == 'success'
+    uses: ./.github/workflows/build_job.yml
+    with:
+      release_type: experimental
+
+  build_stable:
+    needs: lint
+    if: |
+      always() &&
+      github.event_name == 'workflow_dispatch' &&
+      inputs.create_stable_release &&
+      needs.lint.result == 'success'
+    uses: ./.github/workflows/build_job.yml
+    with:
+      release_type: stable
+
+  create_experimental_release:
+    needs: build_experimental
+    if: |
+      always() &&
+      github.event_name == 'workflow_dispatch' &&
+      needs.build_experimental.result == 'success' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+    uses: ./.github/workflows/create_release.yml
+    with:
+      version_tag: ${{ needs.build_experimental.outputs.version_tag }}
+      commit_sha_short: ${{ needs.build_experimental.outputs.commit_sha_short }}
+      release_type: experimental
+    secrets: inherit
+
+  create_stable_release:
+    needs: build_stable
+    if: |
+      always() &&
+      github.event_name == 'workflow_dispatch' &&
+      inputs.create_stable_release &&
+      github.ref == 'refs/heads/main' &&
+      needs.build_stable.result == 'success'
+    uses: ./.github/workflows/create_release.yml
+    with:
+      version_tag: ${{ needs.build_stable.outputs.version_tag }}
+      commit_sha_short: ${{ needs.build_stable.outputs.commit_sha_short }}
+      release_type: stable
+    secrets: inherit

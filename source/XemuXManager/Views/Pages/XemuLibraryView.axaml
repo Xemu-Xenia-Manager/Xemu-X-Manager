@@ -1,0 +1,605 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:xemu="using:XemuXManager.Xemu"
+             xmlns:icons="using:FluentIcons.Avalonia.Fluent"
+             xmlns:converters="using:XemuXManager.Converters"
+             xmlns:shared="using:XemuXManager.Converters"
+             x:Class="XemuXManager.Views.Pages.XemuLibraryView">
+    <UserControl.Resources>
+        <converters:BoxArtPathToBitmapConverter x:Key="BoxArtImage" />
+        <shared:RatingToColorConverter x:Key="RatingToColor" />
+    </UserControl.Resources>
+    <Grid x:Name="LibraryRoot"
+          Classes="library-page"
+          ClipToBounds="False">
+        <Grid.Styles>
+            <Style Selector="Grid.library-page.big-screen Button">
+                <Setter Property="MinHeight"
+                        Value="40" />
+                <Setter Property="FontSize"
+                        Value="14" />
+                <Setter Property="Background"
+                        Value="#CC111611" />
+                <Setter Property="BorderBrush"
+                        Value="#665CCB1F" />
+            </Style>
+            <Style Selector="Grid.library-page.big-screen TextBox">
+                <Setter Property="MinHeight"
+                        Value="40" />
+                <Setter Property="Background"
+                        Value="#CC101410" />
+            </Style>
+            <Style Selector="Grid.library-page.big-screen ComboBox">
+                <Setter Property="MinHeight"
+                        Value="40" />
+                <Setter Property="Background"
+                        Value="#CC101410" />
+            </Style>
+        </Grid.Styles>
+        <Image x:Name="LibraryBackCoverBackground"
+               Stretch="UniformToFill"
+               Opacity="0.8"
+               IsHitTestVisible="False"
+               IsVisible="False" />
+        <Border x:Name="LibraryBackdropTint"
+                Background="#30000000"
+                IsHitTestVisible="False"
+                IsVisible="False" />
+        <Border x:Name="LibraryBackdropGradient"
+                IsHitTestVisible="False"
+                IsVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0"
+                                     EndPoint="0,1">
+                    <GradientStop Color="#10000000"
+                                  Offset="0" />
+                    <GradientStop Color="#78000000"
+                                  Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Grid x:Name="LibraryContent"
+              RowDefinitions="Auto,Auto,*,Auto"
+              Margin="20"
+              RowSpacing="10"
+              DragDrop.AllowDrop="True"
+              DragDrop.DragEnter="OnDragEnter"
+              DragDrop.DragOver="OnDragOver"
+              DragDrop.DragLeave="OnDragLeave"
+              DragDrop.Drop="OnDrop">
+            <Grid x:Name="SearchToolbar"
+                  Grid.Row="0"
+                  Height="40"
+                  ColumnDefinitions="*,Auto,190,Auto,Auto,Auto"
+                  ColumnSpacing="8">
+                <TextBox x:Name="SearchBox"
+                         Grid.Column="0"
+                         Padding="12,0"
+                         Height="34"
+                         VerticalAlignment="Center"
+                         VerticalContentAlignment="Center"
+                         BorderThickness="0"
+                         FontSize="16"
+                         PlaceholderText="Search Xemu games..."
+                         TextChanged="OnSearchChanged" />
+                <Button x:Name="ViewToggleButton"
+                        Grid.Column="1"
+                        MinWidth="120"
+                        Height="34"
+                        VerticalAlignment="Center"
+                        Content="Grid View"
+                        Click="OnViewToggleClick" />
+                <ComboBox x:Name="SortCombo"
+                          Grid.Column="2"
+                          Height="34"
+                          VerticalAlignment="Center"
+                          PlaceholderText="Sort games"
+                          SelectionChanged="OnSortChanged">
+                    <ComboBoxItem Content="Name (A-Z)"
+                                  Tag="name_asc" />
+                    <ComboBoxItem Content="Name (Z-A)"
+                                  Tag="name_desc" />
+                    <ComboBoxItem Content="Compatibility (Best-Worst)"
+                                  Tag="compat_desc" />
+                    <ComboBoxItem Content="Compatibility (Worst-Best)"
+                                  Tag="compat_asc" />
+                    <ComboBoxItem Content="Title ID (A-Z)"
+                                  Tag="titleId_asc" />
+                    <ComboBoxItem Content="Title ID (Z-A)"
+                                  Tag="titleId_desc" />
+                    <ComboBoxItem Content="Last Played (Newest)"
+                                  Tag="lastPlayed_desc" />
+                    <ComboBoxItem Content="Last Played (Oldest)"
+                                  Tag="lastPlayed_asc" />
+                    <ComboBoxItem Content="Time Played (Most)"
+                                  Tag="timePlayed_desc" />
+                    <ComboBoxItem Content="Time Played (Least)"
+                                  Tag="timePlayed_asc" />
+                </ComboBox>
+                <StackPanel Grid.Column="3"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Height="34"
+                            Spacing="6">
+                    <TextBlock Text="Zoom"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <Slider x:Name="ZoomSlider"
+                            Width="160"
+                            Height="24"
+                            VerticalAlignment="Center"
+                            Minimum="0.25"
+                            Maximum="3.0"
+                            Value="1"
+                            ValueChanged="OnZoomChanged" />
+                </StackPanel>
+                <Button Grid.Column="4"
+                        Content="Scan"
+                        Height="34"
+                        VerticalAlignment="Center"
+                        Click="OnScanClick" />
+                <Button Grid.Column="5"
+                        Height="34"
+                        Padding="10,4">
+                    <icons:SymbolIcon Symbol="MoreVertical" />
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuItem Header="Add Game Folder"
+                                      Click="OnAddFolderClick">
+                                <MenuItem.Icon>
+                                    <icons:SymbolIcon Symbol="FolderAdd" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Add Game File"
+                                      Click="OnAddFileClick">
+                                <MenuItem.Icon>
+                                    <icons:SymbolIcon Symbol="Add" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Remove Selected Folder"
+                                      Click="OnRemoveFolderClick">
+                                <MenuItem.Icon>
+                                    <icons:SymbolIcon Symbol="FolderDismiss" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+            </Grid>
+            <StackPanel x:Name="LibraryManagementToolbar"
+                        Grid.Row="1"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                <ComboBox x:Name="FolderCombo"
+                          Width="250"
+                          PlaceholderText="No game folders added" />
+                <Button x:Name="InstallButton"
+                        Content="Install Xemu"
+                        Click="OnInstallClick" />
+                <Button Content="Check for Updates"
+                        Click="OnUpdateClick" />
+                <TextBlock x:Name="StatusText"
+                           MaxWidth="280"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Grid Grid.Row="2"
+                  RowDefinitions="Auto,*">
+                <Border x:Name="BigScreenLibraryHeader"
+                        Grid.Row="0"
+                        Margin="0,0,0,14"
+                        Padding="0"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        IsVisible="False">
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="Library"
+                                       FontSize="28"
+                                       FontWeight="Bold" />
+                            <TextBlock Text="Select a game to launch"
+                                       FontSize="14"
+                                       Opacity="0.8" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    Spacing="8"
+                                    Margin="28,0,0,0"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="Xemu Compatibility:"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock x:Name="BigScreenCompatibilitySummaryText"
+                                       Text="0 Xbox Games"
+                                       FontSize="12"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button x:Name="BigScreenViewToggleButton"
+                                Grid.Column="3"
+                                VerticalAlignment="Center"
+                                MinWidth="150"
+                                Content="Grid View"
+                                Click="OnViewToggleClick" />
+                    </Grid>
+                </Border>
+                <ScrollViewer x:Name="GameGridScroll"
+                              Grid.Row="1"
+                              Grid.Column="0"
+                              IsVisible="False"
+                              Focusable="True"
+                              KeyDown="OnGridKeyDown">
+                    <ItemsControl x:Name="GameGrid">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="xemu:GameEntry">
+                                <Border Classes="game-card"
+                                        Classes.selected="{Binding IsSelected}"
+                                        Width="178"
+                                        Height="270"
+                                        Margin="6"
+                                        Padding="8"
+                                        CornerRadius="8"
+                                        BorderThickness="2"
+                                        Tag="{Binding}"
+                                        PointerPressed="OnGridGameTapped"
+                                        DoubleTapped="OnGridGameDoubleTapped">
+                                    <Border.Styles>
+                                        <Style Selector="Border.game-card">
+                                            <Setter Property="BorderBrush"
+                                                    Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+                                        </Style>
+                                        <Style Selector="Border.game-card.selected">
+                                            <Setter Property="BorderBrush"
+                                                    Value="{Binding CompatibilityStatus, Converter={StaticResource RatingToColor}}" />
+                                            <Setter Property="BorderThickness"
+                                                    Value="3" />
+                                            <Setter Property="Background"
+                                                    Value="{DynamicResource ControlFillColorDefaultBrush}" />
+                                        </Style>
+                                    </Border.Styles>
+                                    <Border.ContextFlyout>
+                                        <MenuFlyout>
+                                            <MenuItem Header="Launch"
+                                                      Tag="{Binding}"
+                                                      Click="OnContextLaunchClick">
+                                                <MenuItem.Icon>
+                                                    <icons:SymbolIcon Symbol="Play" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Game Info"
+                                                      Tag="{Binding}"
+                                                      Click="OnContextGameInfoClick">
+                                                <MenuItem.Icon>
+                                                    <icons:SymbolIcon Symbol="Info" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Settings"
+                                                      Tag="{Binding}"
+                                                      Click="OnContextSettingsClick">
+                                                <MenuItem.Icon>
+                                                    <icons:SymbolIcon Symbol="EditSettings" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Change Name"
+                                                      Tag="{Binding}"
+                                                      Click="OnContextRenameClick">
+                                                <MenuItem.Icon>
+                                                    <icons:SymbolIcon Symbol="Edit" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator />
+                                            <MenuItem Header="Open Folder"
+                                                      Tag="{Binding}"
+                                                      Click="OnContextOpenFolderClick">
+                                                <MenuItem.Icon>
+                                                    <icons:SymbolIcon Symbol="FolderOpen" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator />
+                                            <MenuItem Header="Remove From Library"
+                                                      Tag="{Binding}"
+                                                      Click="OnContextRemoveClick">
+                                                <MenuItem.Icon>
+                                                    <icons:SymbolIcon Symbol="Dismiss" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Delete Game File..."
+                                                      Tag="{Binding}"
+                                                      Click="OnDeleteGameFileClick" />
+                                        </MenuFlyout>
+                                    </Border.ContextFlyout>
+                                    <Grid RowDefinitions="*,Auto,Auto,Auto">
+                                        <Border Grid.Row="0"
+                                                Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                                CornerRadius="5"
+                                                ClipToBounds="True">
+                                            <Panel>
+                                                <Image Source="{Binding DisplayCoverPath, Converter={StaticResource BoxArtImage}}"
+                                                       Stretch="UniformToFill" />
+                                                <icons:SymbolIcon Symbol="XboxController"
+                                                                  FontSize="40"
+                                                                  HorizontalAlignment="Center"
+                                                                  VerticalAlignment="Center"
+                                                                  IsVisible="{Binding !HasDisplayCover}"
+                                                                  Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                            </Panel>
+                                        </Border>
+                                        <TextBlock Grid.Row="1"
+                                                   Text="{Binding Name}"
+                                                   Margin="2,8,2,2"
+                                                   FontWeight="SemiBold"
+                                                   TextWrapping="Wrap"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   MaxHeight="38" />
+                                        <StackPanel Grid.Row="2"
+                                                    Orientation="Horizontal"
+                                                    Spacing="6"
+                                                    VerticalAlignment="Center">
+                                            <Ellipse Width="9"
+                                                     Height="9"
+                                                     Fill="{Binding CompatibilityStatus, Converter={StaticResource RatingToColor}}" />
+                                            <TextBlock Text="{Binding CompatibilityStatus}"
+                                                       FontSize="11"
+                                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Row="3"
+                                                   Text="{Binding PlaytimeDisplay}"
+                                                   FontSize="11"
+                                                   Opacity="0.75"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <ListBox x:Name="GameList"
+                         Grid.Row="1"
+                         Grid.Column="0"
+                         SelectionMode="Multiple"
+                         SelectionChanged="OnSelectionChanged"
+                         KeyDown="OnGameListKeyDown"
+                         DoubleTapped="OnGameDoubleTapped">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="xemu:GameEntry">
+                            <Border Classes="game-list-row"
+                                    Classes.selected="{Binding IsSelected}"
+                                    Padding="8,6"
+                                    Margin="2"
+                                    BorderThickness="0,0,0,1"
+                                    BorderBrush="{DynamicResource ControlStrokeColorSecondaryBrush}">
+                                <Border.Styles>
+                                    <Style Selector="Border.game-list-row">
+                                        <Setter Property="Background"
+                                                Value="Transparent" />
+                                    </Style>
+                                    <Style Selector="Border.game-list-row.selected">
+                                        <Setter Property="Background"
+                                                Value="{DynamicResource ControlFillColorDefaultBrush}" />
+                                        <Setter Property="BorderBrush"
+                                                Value="{Binding CompatibilityStatus, Converter={StaticResource RatingToColor}}" />
+                                        <Setter Property="BorderThickness"
+                                                Value="3,0,0,1" />
+                                    </Style>
+                                </Border.Styles>
+                                <Border.ContextFlyout>
+                                    <MenuFlyout>
+                                        <MenuItem Header="Launch"
+                                                  Tag="{Binding}"
+                                                  Click="OnContextLaunchClick">
+                                            <MenuItem.Icon>
+                                                <icons:SymbolIcon Symbol="Play" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Game Info"
+                                                  Tag="{Binding}"
+                                                  Click="OnContextGameInfoClick">
+                                            <MenuItem.Icon>
+                                                <icons:SymbolIcon Symbol="Info" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Settings"
+                                                  Tag="{Binding}"
+                                                  Click="OnContextSettingsClick">
+                                            <MenuItem.Icon>
+                                                <icons:SymbolIcon Symbol="EditSettings" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Change Name"
+                                                  Tag="{Binding}"
+                                                  Click="OnContextRenameClick">
+                                            <MenuItem.Icon>
+                                                <icons:SymbolIcon Symbol="Edit" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator />
+                                        <MenuItem Header="Open Folder"
+                                                  Tag="{Binding}"
+                                                  Click="OnContextOpenFolderClick">
+                                            <MenuItem.Icon>
+                                                <icons:SymbolIcon Symbol="FolderOpen" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator />
+                                        <MenuItem Header="Remove From Library"
+                                                  Tag="{Binding}"
+                                                  Click="OnContextRemoveClick">
+                                            <MenuItem.Icon>
+                                                <icons:SymbolIcon Symbol="Dismiss" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Delete Game File..."
+                                                  Tag="{Binding}"
+                                                  Click="OnDeleteGameFileClick" />
+                                    </MenuFlyout>
+                                </Border.ContextFlyout>
+                                <Grid ColumnDefinitions="Auto,Auto,*,Auto"
+                                      ColumnSpacing="12">
+                                    <Border Width="48"
+                                            Height="48"
+                                            CornerRadius="4"
+                                            ClipToBounds="True"
+                                            Background="{DynamicResource ControlFillColorDefaultBrush}">
+                                        <Panel>
+                                            <Image Source="{Binding DisplayCoverPath, Converter={StaticResource BoxArtImage}}"
+                                                   Stretch="UniformToFill" />
+                                            <icons:SymbolIcon Symbol="XboxController"
+                                                              FontSize="24"
+                                                              HorizontalAlignment="Center"
+                                                              VerticalAlignment="Center"
+                                                              IsVisible="{Binding !HasDisplayCover}"
+                                                              Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        </Panel>
+                                    </Border>
+                                    <Ellipse Grid.Column="1"
+                                             Width="11"
+                                             Height="11"
+                                             VerticalAlignment="Center"
+                                             Fill="{Binding CompatibilityStatus, Converter={StaticResource RatingToColor}}" />
+                                    <StackPanel Grid.Column="2"
+                                                Spacing="2">
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontSize="14"
+                                                   FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding PlaytimeDisplay}"
+                                                   FontSize="10"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="{Binding FilePath}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="3"
+                                               Text="{Binding CompatibilityStatus}"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel x:Name="BigScreenEmptyState"
+                            Grid.Row="1"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="8"
+                            IsVisible="False">
+                    <TextBlock Text="No Xemu games found"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center" />
+                    <TextBlock x:Name="BigScreenEmptyMessage"
+                               Text="No games are available in your Xemu library."
+                               FontSize="15"
+                               Opacity="0.8"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+            <Border x:Name="LibraryFooter"
+                    Grid.Row="3"
+                    Padding="8,6"
+                    BorderThickness="0,1,0,0"
+                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Spacing="8">
+                    <StackPanel x:Name="FooterSelectionActions"
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                IsVisible="False">
+                        <TextBlock x:Name="SelectedGamesCountText"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                   MaxWidth="200"
+                                   TextTrimming="CharacterEllipsis" />
+                        <Button x:Name="FooterSettingsButton"
+                                Padding="6,2"
+                                FontSize="11"
+                                IsVisible="False"
+                                Click="OnPerGameSettingsClick">
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="3">
+                                <icons:SymbolIcon Symbol="EditSettings"
+                                                  FontSize="12" />
+                                <TextBlock Text="Settings" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="FooterGameInfoButton"
+                                Padding="6,2"
+                                FontSize="11"
+                                IsVisible="False"
+                                Click="OnFooterGameInfoClick">
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="3">
+                                <icons:SymbolIcon Symbol="Info"
+                                                  FontSize="12" />
+                                <TextBlock Text="Game Info" />
+                            </StackPanel>
+                        </Button>
+                        <Button Padding="6,2"
+                                FontSize="11"
+                                Click="OnRemoveGameClick">
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="3">
+                                <icons:SymbolIcon Symbol="Delete"
+                                                  FontSize="12" />
+                                <TextBlock Text="Remove From Library" />
+                            </StackPanel>
+                        </Button>
+                        <Button Padding="6,2"
+                                FontSize="11"
+                                Click="OnClearSelectionClick">
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="3">
+                                <icons:SymbolIcon Symbol="Dismiss"
+                                                  FontSize="12" />
+                                <TextBlock Text="Clear" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <Rectangle x:Name="SelectionDivider"
+                               Width="1"
+                               Height="14"
+                               Fill="{DynamicResource ControlStrokeColorDefaultBrush}"
+                               VerticalAlignment="Center"
+                               IsVisible="False" />
+                    <TextBlock Text="Xemu Compatibility:"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Name="FooterSummaryText"
+                               Text="0 Xbox Games"
+                               FontSize="11"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </Border>
+            <Border x:Name="DragOverlay"
+                    Grid.RowSpan="4"
+                    IsVisible="False"
+                    IsHitTestVisible="False"
+                    Background="#CC1A1A2E"
+                    BorderBrush="#66FFFFFF"
+                    BorderThickness="3"
+                    CornerRadius="12">
+                <StackPanel HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="12">
+                    <TextBlock Text="Drop .iso or .xiso files to add them"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                               TextAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

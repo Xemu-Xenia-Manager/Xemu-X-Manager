@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="XemuXManager.Views.Dialogs.ConfirmDeleteGameDialog"
+        Title="Delete Game File?"
+        Width="620"
+        Height="260"
+        MinWidth="480"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+    <Grid RowDefinitions="*,Auto"
+          Margin="24"
+          RowSpacing="20">
+        <StackPanel Spacing="12">
+            <TextBlock Text="This permanently deletes the selected game image from disk and cannot be undone."
+                       FontSize="16"
+                       TextWrapping="Wrap" />
+            <TextBlock x:Name="GamePathText"
+                       FontSize="12"
+                       Opacity="0.8"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Spacing="8">
+            <Button Content="Cancel"
+                    Click="OnCancelClick" />
+            <Button Content="Delete File"
+                    Click="OnDeleteClick" />
+        </StackPanel>
+    </Grid>
+</Window>

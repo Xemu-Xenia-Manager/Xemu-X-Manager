@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="XemuXManager.Views.Pages.XemuAppearancePage">
+    <Grid Margin="28"
+          RowDefinitions="Auto,*"
+          RowSpacing="20">
+        <StackPanel Spacing="6">
+            <TextBlock Text="Appearance"
+                       FontSize="28"
+                       FontWeight="Bold" />
+            <TextBlock Text="Choose the visual theme used by Xemu X Manager."
+                       Opacity="0.75" />
+        </StackPanel>
+        <Border Grid.Row="1"
+                MaxWidth="680"
+                Padding="24"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                BorderThickness="1"
+                CornerRadius="8">
+            <StackPanel Spacing="14">
+                <TextBlock Text="Theme"
+                           FontSize="18"
+                           FontWeight="SemiBold" />
+                <ComboBox x:Name="ThemeComboBox"
+                          MinWidth="260"
+                          HorizontalAlignment="Left"
+                          SelectionChanged="OnThemeSelectionChanged">
+                    <ComboBoxItem Content="System"
+                                  Tag="System" />
+                    <ComboBoxItem Content="Light (Xbox)"
+                                  Tag="Light" />
+                    <ComboBoxItem Content="Dark"
+                                  Tag="Dark" />
+                    <ComboBoxItem Content="AMOLED"
+                                  Tag="Amoled" />
+                    <ComboBoxItem Content="Steam"
+                                  Tag="Steam" />
+                    <ComboBoxItem Content="OGXBOX"
+                                  Tag="OGXBOX" />
+                </ComboBox>
+                <TextBlock Text="Your choice is saved separately from your Xemu settings and game library."
+                           TextWrapping="Wrap"
+                           Opacity="0.75" />
+                <TextBlock x:Name="StatusText"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

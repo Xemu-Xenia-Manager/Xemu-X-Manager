@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="XemuXManager.Views.Pages.XemuAboutPage">
+    <Grid RowDefinitions="Auto,*"
+          Margin="28"
+          RowSpacing="18">
+        <StackPanel Spacing="6">
+            <TextBlock Text="About Xemu X Manager"
+                       FontSize="26"
+                       FontWeight="Bold" />
+            <TextBlock Text="Version information for the Xemu-only manager."
+                       Opacity="0.75" />
+        </StackPanel>
+        <Border Grid.Row="1"
+                MaxWidth="720"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Padding="24"
+                BorderThickness="1"
+                CornerRadius="10">
+            <StackPanel Spacing="18">
+                <Grid ColumnDefinitions="*,Auto"
+                      RowDefinitions="Auto,Auto,Auto"
+                      RowSpacing="12">
+                    <TextBlock Text="Xemu X Manager Current Version"
+                               FontWeight="SemiBold" />
+                    <TextBlock x:Name="ManagerVersionText"
+                               Grid.Column="1"
+                               Text="Loading..." />
+                    <TextBlock Grid.Row="1"
+                               Text="Installed Xemu Version"
+                               FontWeight="SemiBold" />
+                    <TextBlock x:Name="InstalledXemuVersionText"
+                               Grid.Row="1"
+                               Grid.Column="1"
+                               Text="Checking..." />
+                    <TextBlock Grid.Row="2"
+                               Text="Latest Xemu Version"
+                               FontWeight="SemiBold" />
+                    <TextBlock x:Name="LatestXemuVersionText"
+                               Grid.Row="2"
+                               Grid.Column="1"
+                               Text="Not checked" />
+                </Grid>
+                <Button x:Name="CheckVersionButton"
+                        Content="Check for Latest Xemu Version"
+                        HorizontalAlignment="Left"
+                        Click="OnCheckVersionClick" />
+                <TextBlock x:Name="StatusText"
+                           TextWrapping="Wrap"
+                           Opacity="0.8" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

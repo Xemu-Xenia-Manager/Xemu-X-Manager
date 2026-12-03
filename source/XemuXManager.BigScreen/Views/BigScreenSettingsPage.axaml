@@ -1,0 +1,164 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="XemuXManager.BigScreen.Views.BigScreenSettingsPage">
+    <Grid Classes="settings-page">
+        <Grid.Styles>
+            <Style Selector="Grid.settings-page Expander">
+                <Setter Property="Background"
+                        Value="#66101410" />
+                <Setter Property="BorderBrush"
+                        Value="#443F8F2B" />
+                <Setter Property="BorderThickness"
+                        Value="1" />
+                <Setter Property="CornerRadius"
+                        Value="8" />
+            </Style>
+            <Style Selector="Grid.settings-page TextBox">
+                <Setter Property="MinHeight"
+                        Value="42" />
+            </Style>
+            <Style Selector="Grid.settings-page ComboBox">
+                <Setter Property="MinHeight"
+                        Value="42" />
+            </Style>
+            <Style Selector="Grid.settings-page Button">
+                <Setter Property="MinHeight"
+                        Value="42" />
+                <Setter Property="Background"
+                        Value="#CC111611" />
+                <Setter Property="BorderBrush"
+                        Value="#665CCB1F" />
+            </Style>
+            <Style Selector="Grid.settings-page Border.theme-picker">
+                <Setter Property="Background"
+                        Value="#B0101410" />
+                <Setter Property="BorderBrush"
+                        Value="#443F8F2B" />
+                <Setter Property="BorderThickness"
+                        Value="1" />
+            </Style>
+            <Style Selector="Grid.settings-page Border.theme-picker.selected">
+                <Setter Property="Background"
+                        Value="#443F8F2B" />
+                <Setter Property="BorderBrush"
+                        Value="#FF5CCB1F" />
+                <Setter Property="BorderThickness"
+                        Value="2" />
+            </Style>
+        </Grid.Styles>
+        <Border Background="#FF101410" />
+        <Grid Margin="36,24,36,68"
+              RowDefinitions="Auto,*,Auto"
+              RowSpacing="12">
+            <Border Grid.Row="0"
+                    Padding="22,16"
+                    Background="#B0101410"
+                    BorderBrush="#665CCB1F"
+                    BorderThickness="1"
+                    CornerRadius="12">
+                <Grid ColumnDefinitions="*,Auto"
+                      RowDefinitions="Auto,Auto">
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="Settings"
+                                   FontSize="28"
+                                   FontWeight="Bold" />
+                        <TextBlock x:Name="SettingsSubtitleText"
+                                   Text="Up from the first setting selects UI zoom; Down from the last selects Theme"
+                                   Classes="text-secondary"
+                                   FontSize="14"
+                                   Opacity="0.8" />
+                    </StackPanel>
+                    <Border x:Name="ZoomFocusBorder"
+                            Grid.Column="1"
+                            Grid.RowSpan="2"
+                            Padding="10,6"
+                            BorderBrush="#443F8F2B"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                        <StackPanel Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    Spacing="12">
+                            <TextBlock Text="UI zoom"
+                                       Classes="text-secondary"
+                                       VerticalAlignment="Center" />
+                            <Slider x:Name="ZoomSlider"
+                                    Width="200"
+                                    Minimum="0.25"
+                                    Maximum="3.0"
+                                    Value="1"
+                                    ValueChanged="OnZoomChanged" />
+                            <TextBlock x:Name="ZoomValueText"
+                                       MinWidth="48"
+                                       VerticalAlignment="Center"
+                                       Text="100%" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="StatusText"
+                               Grid.Row="1"
+                               FontSize="12"
+                               Opacity="0.75" />
+                </Grid>
+            </Border>
+            <Border Grid.Row="1"
+                    Padding="8"
+                    Background="#B0101410"
+                    BorderBrush="#443F8F2B"
+                    BorderThickness="1"
+                    CornerRadius="12">
+                <Grid>
+                    <ContentControl x:Name="XemuSettingsHost" />
+                    <Border x:Name="FileBrowserOverlay"
+                            Background="#B0000000"
+                            IsVisible="False">
+                        <ContentControl x:Name="FileBrowserHost"
+                                        MaxWidth="1100"
+                                        MaxHeight="800"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center" />
+                    </Border>
+                </Grid>
+            </Border>
+            <Border x:Name="ThemePickerBorder"
+                    Grid.Row="2"
+                    Classes="theme-picker"
+                    Padding="18,12"
+                    CornerRadius="10">
+                <Grid ColumnDefinitions="*,Auto"
+                      RowDefinitions="Auto,Auto">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Theme"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="Choose the Big Screen color theme."
+                                   Classes="text-secondary"
+                                   FontSize="13"
+                                   Opacity="0.8" />
+                    </StackPanel>
+                    <ComboBox x:Name="ThemeComboBox"
+                              Grid.Column="1"
+                              Grid.RowSpan="2"
+                              Width="260"
+                              VerticalAlignment="Center"
+                              SelectionChanged="OnThemeSelectionChanged">
+                        <ComboBoxItem Content="System"
+                                      Tag="System" />
+                        <ComboBoxItem Content="Light (Xbox)"
+                                      Tag="Light" />
+                        <ComboBoxItem Content="Dark"
+                                      Tag="Dark" />
+                        <ComboBoxItem Content="AMOLED"
+                                      Tag="Amoled" />
+                        <ComboBoxItem Content="Steam"
+                                      Tag="Steam" />
+                        <ComboBoxItem Content="OGXBOX"
+                                      Tag="OGXBOX" />
+                    </ComboBox>
+                    <TextBlock x:Name="ThemeStatusText"
+                               Grid.Row="1"
+                               FontSize="12"
+                               Opacity="0.75" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

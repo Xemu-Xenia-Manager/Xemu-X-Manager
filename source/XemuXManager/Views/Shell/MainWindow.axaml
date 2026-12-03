@@ -1,0 +1,70 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:FluentAvalonia.UI.Controls"
+        xmlns:icons="using:FluentIcons.Avalonia.Fluent"
+        x:Class="XemuXManager.Views.Shell.MainWindow"
+        Title="Xemu X Manager"
+        Icon="/Assets/icon.ico"
+        Width="1200"
+        Height="820"
+        MinWidth="900"
+        MinHeight="620">
+    <Grid>
+        <controls:FANavigationView x:Name="NavigationView"
+                                   AlwaysShowHeader="False"
+                                   IsBackButtonVisible="False"
+                                   IsSettingsVisible="False"
+                                   PaneDisplayMode="Left"
+                                   IsPaneOpen="False"
+                                   IsPaneToggleButtonVisible="True"
+                                   ItemInvoked="OnNavigationItemInvoked">
+            <controls:FANavigationView.MenuItems>
+                <controls:FANavigationViewItem Content="Dashboard"
+                                               Tag="Dashboard">
+                    <controls:FANavigationViewItem.IconSource>
+                        <icons:SymbolIconSource Symbol="Home" />
+                    </controls:FANavigationViewItem.IconSource>
+                </controls:FANavigationViewItem>
+                <controls:FANavigationViewItem Content="Xemu Library"
+                                               Tag="XemuLibrary">
+                    <controls:FANavigationViewItem.IconSource>
+                        <icons:SymbolIconSource Symbol="Archive" />
+                    </controls:FANavigationViewItem.IconSource>
+                </controls:FANavigationViewItem>
+                <controls:FANavigationViewItem Content="Xemu Settings"
+                                               Tag="XemuSettings">
+                    <controls:FANavigationViewItem.IconSource>
+                        <icons:SymbolIconSource Symbol="PlaySettings" />
+                    </controls:FANavigationViewItem.IconSource>
+                </controls:FANavigationViewItem>
+                <controls:FANavigationViewItem Content="Big Screen"
+                                               Tag="BigScreen"
+                                               SelectsOnInvoked="False">
+                    <controls:FANavigationViewItem.IconSource>
+                        <icons:SymbolIconSource Symbol="Tv" />
+                    </controls:FANavigationViewItem.IconSource>
+                </controls:FANavigationViewItem>
+            </controls:FANavigationView.MenuItems>
+            <controls:FANavigationView.FooterMenuItems>
+                <controls:FANavigationViewItem Content="Appearance"
+                                               Tag="Appearance">
+                    <controls:FANavigationViewItem.IconSource>
+                        <icons:SymbolIconSource Symbol="Settings" />
+                    </controls:FANavigationViewItem.IconSource>
+                </controls:FANavigationViewItem>
+                <controls:FANavigationViewItem Content="About"
+                                               Tag="About">
+                    <controls:FANavigationViewItem.IconSource>
+                        <icons:SymbolIconSource Symbol="Info" />
+                    </controls:FANavigationViewItem.IconSource>
+                </controls:FANavigationViewItem>
+            </controls:FANavigationView.FooterMenuItems>
+            <controls:FAFrame x:Name="PageHost"
+                              CacheSize="0" />
+        </controls:FANavigationView>
+        <controls:FAInfoBar x:Name="ShellStatus"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Top"
+                            IsClosable="True" />
+    </Grid>
+</Window>

@@ -1,0 +1,163 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:XemuXManager.BigScreen.Views"
+             x:Class="XemuXManager.BigScreen.Views.GamepadKeyboardOverlay"
+             x:DataType="local:GamepadKeyboardOverlay">
+    <UserControl.Resources>
+        <DataTemplate x:Key="KeyboardKeyTemplate"
+                      x:DataType="local:GamepadKeyboardKey">
+            <Button Classes="keyboard-key"
+                    Classes.selected="{Binding IsFocused}"
+                    Content="{Binding DisplayText}"
+                    Width="{Binding KeyWidth}"
+                    Height="44"
+                    Tag="{Binding}"
+                    Click="OnKeyClick" />
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid Background="#B9000000">
+        <Border Width="760"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Padding="24"
+                Background="#F0101410"
+                BorderBrush="#995CCB1F"
+                BorderThickness="2"
+                CornerRadius="14">
+            <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Spacing="12">
+                    <TextBlock Text="Enter text"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                    <Border Padding="8,3"
+                            Background="{DynamicResource AccentFillColorDefaultBrush}"
+                            CornerRadius="4"
+                            IsVisible="{Binding IsShifted}">
+                        <TextBlock Text="SHIFT"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="#FF101410" />
+                    </Border>
+                    <Border Padding="8,3"
+                            Background="{DynamicResource AccentFillColorDefaultBrush}"
+                            CornerRadius="4"
+                            IsVisible="{Binding IsCapsLock}">
+                        <TextBlock Text="CAPS"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="#FF101410" />
+                    </Border>
+                </StackPanel>
+
+                <Border Padding="10,8"
+                        Background="#FF15191E"
+                        BorderBrush="#665CCB1F"
+                        BorderThickness="1"
+                        CornerRadius="6">
+                    <TextBlock Text="{Binding CursorText}"
+                               MinHeight="28"
+                               FontSize="18"
+                               FontFamily="Consolas"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap" />
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding Row0Keys}"
+                              ItemTemplate="{StaticResource KeyboardKeyTemplate}"
+                              HorizontalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="4" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Row1Keys}"
+                              ItemTemplate="{StaticResource KeyboardKeyTemplate}"
+                              HorizontalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="4" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Row2Keys}"
+                              ItemTemplate="{StaticResource KeyboardKeyTemplate}"
+                              HorizontalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="4" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Row3Keys}"
+                              ItemTemplate="{StaticResource KeyboardKeyTemplate}"
+                              HorizontalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="4" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Row4Keys}"
+                              ItemTemplate="{StaticResource KeyboardKeyTemplate}"
+                              HorizontalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="4" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Spacing="14"
+                            Margin="0,4,0,0">
+                    <TextBlock Text="A: Type"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <TextBlock Text="Y: Delete"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <TextBlock Text="X: Confirm"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <TextBlock Text="B: Cancel"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <TextBlock Text="START: Caps"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+    <UserControl.Styles>
+        <Style Selector="Button.keyboard-key">
+            <Setter Property="Background"
+                    Value="#CC111611" />
+            <Setter Property="BorderBrush"
+                    Value="#665CCB1F" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="FontSize"
+                    Value="14" />
+            <Setter Property="Padding"
+                    Value="2" />
+        </Style>
+        <Style Selector="Button.keyboard-key.selected">
+            <Setter Property="Background"
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            <Setter Property="BorderThickness"
+                    Value="3" />
+            <Setter Property="Foreground"
+                    Value="#FF101410" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

@@ -1,0 +1,167 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="using:FluentIcons.Avalonia.Fluent"
+             x:Class="XemuXManager.Views.Pages.XemuGameInfoPage">
+    <Grid Margin="24"
+          RowDefinitions="Auto,*"
+          RowSpacing="16">
+        <StackPanel Grid.Row="0"
+                    Orientation="Horizontal"
+                    VerticalAlignment="Center"
+                    Spacing="12">
+            <Button x:Name="BackButton"
+                    Content="Back to Library"
+                    Click="OnBackClick" />
+            <TextBlock Text="Game Info"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       VerticalAlignment="Center" />
+        </StackPanel>
+        <ScrollViewer x:Name="GameInfoScrollViewer"
+                      Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <Grid ColumnDefinitions="*,1.2*"
+                  ColumnSpacing="24">
+                <StackPanel Grid.Column="0"
+                            Spacing="16">
+                    <TextBlock x:Name="GameNameText"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,*"
+                          ColumnSpacing="12">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Front Cover"
+                                       FontSize="12"
+                                       FontWeight="SemiBold" />
+                            <Border Height="360"
+                                    Padding="8"
+                                    Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    ClipToBounds="True">
+                                <Panel>
+                                    <Image x:Name="FrontGameArt"
+                                           Stretch="Uniform" />
+                                    <StackPanel x:Name="FrontArtPlaceholder"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Spacing="8">
+                                        <icons:SymbolIcon Symbol="XboxController"
+                                                          FontSize="40"
+                                                          HorizontalAlignment="Center" />
+                                        <TextBlock Text="No artwork"
+                                                   Opacity="0.65" />
+                                    </StackPanel>
+                                </Panel>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1"
+                                    Spacing="6">
+                            <TextBlock Text="Back Cover"
+                                       FontSize="12"
+                                       FontWeight="SemiBold" />
+                            <Border Height="360"
+                                    Padding="8"
+                                    Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    ClipToBounds="True">
+                                <Panel>
+                                    <Image x:Name="BackGameArt"
+                                           Stretch="Uniform" />
+                                    <StackPanel x:Name="BackArtPlaceholder"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Spacing="8">
+                                        <icons:SymbolIcon Symbol="XboxController"
+                                                          FontSize="40"
+                                                          HorizontalAlignment="Center" />
+                                        <TextBlock Text="No artwork"
+                                                   Opacity="0.65" />
+                                    </StackPanel>
+                                </Panel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8">
+                        <Button x:Name="LaunchButton"
+                                Content="Launch"
+                                Click="OnLaunchClick" />
+                        <Button Content="Per-Game Settings"
+                                Click="OnSettingsClick" />
+                        <Button Content="Open Game Folder"
+                                Click="OnOpenFolderClick" />
+                    </StackPanel>
+                    <TextBlock x:Name="PageStatusText"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1"
+                            Spacing="12">
+                    <Border Padding="16"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Game Details"
+                                       FontSize="18"
+                                       FontWeight="Bold" />
+                            <TextBlock x:Name="GameDetailsText"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <Border Padding="16"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="More Info"
+                                       FontSize="18"
+                                       FontWeight="Bold" />
+                            <TextBlock Text="Data: LizardByte GameDB / IGDB"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                            <TextBox x:Name="DescriptionSearchTextBox"
+                                     PlaceholderText="Search game descriptions" />
+                            <Button Content="Search Descriptions"
+                                    HorizontalAlignment="Left"
+                                    Click="OnSearchDescriptionsClick" />
+                            <TextBlock x:Name="DescriptionStatusText"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                            <StackPanel x:Name="DescriptionCandidatesPanel"
+                                        Spacing="6"
+                                        IsVisible="False" />
+                            <TextBlock x:Name="MoreInfoText"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <Border Padding="16"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Rename Game"
+                                       FontSize="18"
+                                       FontWeight="Bold" />
+                            <TextBox x:Name="RenameTextBox"
+                                     PlaceholderText="New game title" />
+                            <Button Content="Rename Game"
+                                    HorizontalAlignment="Left"
+                                    Click="OnRenameClick" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

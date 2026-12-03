@@ -1,0 +1,331 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:xemu="using:XemuXManager.Xemu"
+             xmlns:converters="using:XemuXManager.Converters"
+             xmlns:shared="using:XemuXManager.Converters"
+             x:Class="XemuXManager.Views.Pages.XemuDashboardView">
+    <UserControl.Resources>
+        <converters:BoxArtPathToBitmapConverter x:Key="BoxArtImage" />
+        <shared:RatingToColorConverter x:Key="RatingToColor" />
+    </UserControl.Resources>
+    <Grid>
+        <Grid x:Name="DesktopDashboard"
+              RowDefinitions="Auto,Auto,*"
+              Margin="24"
+              RowSpacing="18">
+            <Grid Grid.Row="0"
+                  ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Welcome back"
+                               FontSize="30"
+                               FontWeight="Bold" />
+                    <TextBlock Text="Pick up where you left off."
+                               Classes="text-secondary"
+                               FontSize="16"
+                               Opacity="0.75" />
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Content="Open Game Library"
+                        VerticalAlignment="Center"
+                        Click="OnLibraryClick" />
+            </Grid>
+            <TextBlock x:Name="StatusText"
+                       Grid.Row="1"
+                       VerticalAlignment="Center"
+                       Opacity="0.8" />
+            <Grid Grid.Row="2">
+                <ListBox x:Name="RecentGamesList"
+                         IsVisible="False"
+                         SelectionMode="Single"
+                         SelectionChanged="OnRecentGameSelectionChanged"
+                         DoubleTapped="OnRecentGameDoubleTapped"
+                         KeyDown="OnRecentGamesKeyDown">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="xemu:GameEntry">
+                            <Border Padding="12"
+                                    Margin="2,4"
+                                    BorderThickness="1"
+                                    CornerRadius="8">
+                                <Grid ColumnDefinitions="110,*,Auto"
+                                      ColumnSpacing="16">
+                                    <Border Width="100"
+                                            Height="132"
+                                            Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                            CornerRadius="6"
+                                            ClipToBounds="True">
+                                        <Panel>
+                                            <Image Source="{Binding BoxArtPath, Converter={StaticResource BoxArtImage}}"
+                                                   Stretch="UniformToFill" />
+                                            <TextBlock Text="No artwork"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       IsVisible="{Binding !HasBoxArt}"
+                                                       Opacity="0.6" />
+                                        </Panel>
+                                    </Border>
+                                    <StackPanel Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Spacing="7">
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontSize="20"
+                                                   FontWeight="SemiBold"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding CompatibilityStatus}"
+                                                   Classes="text-secondary"
+                                                   Opacity="0.75"
+                                                   IsVisible="{Binding CompatibilityStatus}" />
+                                        <TextBlock Text="{Binding PlaytimeDisplay}"
+                                                   Classes="text-muted"
+                                                   Opacity="0.75" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2"
+                                                VerticalAlignment="Center"
+                                                Spacing="8">
+                                        <Button Content="Launch"
+                                                Tag="{Binding}"
+                                                Click="OnLaunchGameClick" />
+                                        <Button Content="Per-Game Settings"
+                                                Tag="{Binding}"
+                                                Click="OnPerGameSettingsClick" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel x:Name="EmptyState"
+                            IsVisible="False"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="10">
+                    <TextBlock Text="No recent games yet"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center" />
+                    <TextBlock x:Name="EmptyStateMessage"
+                               Text="Launch a game from your library and it will appear here."
+                               TextWrapping="Wrap"
+                               MaxWidth="520"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"
+                               Opacity="0.8" />
+                    <Button Content="Open Game Library"
+                            HorizontalAlignment="Center"
+                            Click="OnLibraryClick" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <Grid x:Name="BigScreenDashboard"
+              IsVisible="False">
+            <Grid.Styles>
+                <Style Selector="Button.dashboard-action">
+                    <Setter Property="Background"
+                            Value="Transparent" />
+                    <Setter Property="BorderBrush"
+                            Value="Transparent" />
+                    <Setter Property="BorderThickness"
+                            Value="2" />
+                    <Setter Property="Foreground"
+                            Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                </Style>
+                <Style Selector="Button.dashboard-action.selected">
+                    <Setter Property="Background"
+                            Value="Transparent" />
+                    <Setter Property="BorderBrush"
+                            Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <Setter Property="BorderThickness"
+                            Value="4" />
+                </Style>
+                <Style Selector="Button.dashboard-action.quit-action">
+                    <Setter Property="Foreground"
+                            Value="#FFE57373" />
+                </Style>
+                <Style Selector="Button.dashboard-action.quit-action.selected">
+                    <Setter Property="BorderBrush"
+                            Value="#FFE57373" />
+                </Style>
+            </Grid.Styles>
+            <Image x:Name="BackCoverBackground"
+                   Stretch="UniformToFill"
+                   Opacity="1" />
+            <Border Background="#30000000" />
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0"
+                                         EndPoint="0,1">
+                        <GradientStop Color="#10000000"
+                                      Offset="0" />
+                        <GradientStop Color="#78000000"
+                                      Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <Grid x:Name="DashboardContentGrid"
+                  Margin="52,36"
+                  RowDefinitions="*,Auto,Auto"
+                  RowSpacing="20">
+                <StackPanel Grid.Row="0"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            Spacing="8">
+                    <TextBlock Text="XEMU X MANAGER"
+                               Classes="text-accent"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Opacity="0.8"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center" />
+                    <TextBlock Text="Welcome back"
+                               FontSize="32"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center" />
+                    <TextBlock x:Name="BigScreenStatusText"
+                               Classes="text-secondary"
+                               FontSize="14"
+                               Opacity="0.8"
+                               HorizontalAlignment="Center"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Grid Grid.Row="1"
+                      RowDefinitions="Auto,Auto"
+                      RowSpacing="8">
+                    <TextBlock Text="Recently played"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+                    <ListBox x:Name="BigScreenRecentGamesList"
+                             Grid.Row="1"
+                             IsVisible="False"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             SelectionMode="Single"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                             SelectionChanged="OnRecentGameSelectionChanged"
+                             DoubleTapped="OnRecentGameDoubleTapped"
+                             KeyDown="OnRecentGamesKeyDown">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Center" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="xemu:GameEntry">
+                                <Border Classes="dashboard-game-card"
+                                        Classes.selected="{Binding IsSelected}"
+                                        Width="130"
+                                        Height="190"
+                                        Margin="8,4"
+                                        Padding="8"
+                                        CornerRadius="8"
+                                        BorderThickness="2"
+                                        Tag="{Binding}">
+                                    <Border.Styles>
+                                        <Style Selector="Border.dashboard-game-card">
+                                            <Setter Property="BorderBrush"
+                                                    Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+                                            <Setter Property="Background"
+                                                    Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                                        </Style>
+                                        <Style Selector="Border.dashboard-game-card.selected">
+                                            <Setter Property="BorderBrush"
+                                                    Value="{Binding CompatibilityStatus, Converter={StaticResource RatingToColor}}" />
+                                            <Setter Property="BorderThickness"
+                                                    Value="3" />
+                                            <Setter Property="Background"
+                                                    Value="{DynamicResource ControlFillColorDefaultBrush}" />
+                                        </Style>
+                                    </Border.Styles>
+                                    <Grid RowDefinitions="*,Auto,Auto">
+                                        <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                                CornerRadius="5"
+                                                ClipToBounds="True">
+                                            <Panel>
+                                                <Image Source="{Binding BoxArtPath, Converter={StaticResource BoxArtImage}}"
+                                                       Stretch="UniformToFill" />
+                                                <TextBlock Text="No artwork"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           IsVisible="{Binding !HasBoxArt}"
+                                                           Opacity="0.65" />
+                                            </Panel>
+                                        </Border>
+                                        <TextBlock Grid.Row="1"
+                                                   Text="{Binding Name}"
+                                                   Margin="2,8,2,2"
+                                                   FontWeight="SemiBold"
+                                                   FontSize="13"
+                                                   TextWrapping="Wrap"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   MaxHeight="38" />
+                                        <TextBlock Grid.Row="2"
+                                                   Text="{Binding CompatibilityStatus}"
+                                                   Classes="text-secondary"
+                                                   FontSize="11"
+                                                   Opacity="0.8"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel x:Name="BigScreenEmptyState"
+                                Grid.Row="1"
+                                IsVisible="False"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Spacing="8">
+                        <TextBlock Text="No recent games yet"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="Browse your library to choose an Xbox game."
+                                   Classes="text-secondary"
+                                   FontSize="15"
+                                   Opacity="0.8"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Grid.Row="2"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Spacing="18">
+                    <Button x:Name="LibraryActionButton"
+                            Classes="dashboard-action"
+                            Content="Library"
+                            Width="170"
+                            Height="56"
+                            FontSize="18"
+                            Focusable="True"
+                            Click="OnLibraryClick" />
+                    <Button x:Name="SettingsActionButton"
+                            Classes="dashboard-action"
+                            Content="Settings"
+                            Width="170"
+                            Height="56"
+                            FontSize="18"
+                            Focusable="True"
+                            Click="OnSettingsClick" />
+                    <Button x:Name="QuitActionButton"
+                            Classes="dashboard-action quit-action"
+                            Content="Quit"
+                            Width="170"
+                            Height="56"
+                            FontSize="18"
+                            Focusable="True"
+                            Click="OnQuitClick" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
