@@ -64,7 +64,6 @@ public sealed class XemuDashboardPageViewModel
             game.CompatibilityStatus = rating;
             game.TitleId = titleId;
             game.Tag = titleId == null ? null : _metadata.GetTagFromTitleId(titleId);
-            game.BoxArtPath = _metadata.GetBoxArtPath(game.Name);
 
             if (savedGameInfo.TryGetValue(Path.GetFullPath(game.FilePath), out XemuLibraryPageViewModel.SavedGameInfo? savedInfo))
             {
@@ -73,6 +72,8 @@ public sealed class XemuDashboardPageViewModel
                 game.CompatibilityStatus = savedInfo.CompatibilityStatus ?? game.CompatibilityStatus;
             }
 
+            game.BoxArtPath = _metadata.GetBoxArtPath(game.TitleId ?? game.Tag ?? game.Name)
+                              ?? _metadata.GetBoxArtPath(game.Name);
             RecentGames.Add(game);
         }
 

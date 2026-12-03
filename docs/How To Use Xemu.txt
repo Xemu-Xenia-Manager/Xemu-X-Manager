@@ -22,9 +22,9 @@ Use only files you are legally entitled to use.
    and .xiso files. When you launch a library game, the manager supplies that
    game's image to Xemu automatically; you do not need to set DVD Path manually.
 
-Existing Xemu installs, settings, and the default EEPROM remain under the legacy
-app-data folder:
-  %LOCALAPPDATA%\Xemu-Xenia-manager\xemu\
+Xemu X Manager keeps its installation, settings, and default EEPROM separate
+from other manager installations under:
+  %LOCALAPPDATA%\Xemu-X-Manager\xemu\
 
 2. XEMU LIBRARY
 
@@ -142,14 +142,18 @@ folders are retained. No files are deleted.
 - Per-game settings begin from the global profile. Change only the values you
   want to differ for that game, then choose Save. Save & Launch saves the
   overrides and immediately starts that game.
-- The Game ID lookup accepts a game name, Title ID, or XDB tag and can help fill
-  in the game's metadata.
+- In the desktop app, Game Info and Per-Game Settings both have a Game ID
+  lookup. Enter a game name, Title ID, or XDB tag; review the match and choose
+  Keep This Info to save its Game ID, XDB tag, and compatibility status. Cancel
+  leaves the existing metadata unchanged. Keeping a match also refreshes the
+  front cover when one is available.
 - Global settings remain the fallback for values not overridden per game.
 - Hover over setting labels for descriptions. Reset To Global removes this
   game's overrides. Xemu Defaults restores Xemu's defaults for this game while
   keeping system-file paths inherited from global settings.
 - Use Game Info to review artwork, compatibility, identifiers, and available
-  catalog details. Change Name may also be started from a game's context menu.
+  catalog details. Its Game ID field also supports metadata lookup. Change Name
+  may be started from a game's context menu.
 
 5. BIG SCREEN MODE
 
@@ -239,8 +243,8 @@ works throughout Big Screen, including Xemu pages and dialogs.
 7. SETTINGS, FILES, AND TROUBLESHOOTING
 
 - Global settings are stored in the manager's Xemu folder at
-  %LOCALAPPDATA%\Xemu-Xenia-manager\xemu\xemu.toml. Per-game profiles are kept
-  in that folder's per-game subfolder.
+  %LOCALAPPDATA%\Xemu-X-Manager\xemu\xemu.toml. Per-game profiles are kept in
+  that folder's per-game subfolder.
 - The manager launches Xemu with a temporary runtime configuration and merges
   Xemu's exit-time changes back into the managed profile. Normally edit settings
   in the manager and let Xemu close normally; do not edit the TOML while Xemu is

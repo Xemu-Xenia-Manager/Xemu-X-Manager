@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +13,8 @@ using XemuXManager.Database.Models.Xbox;
 using XemuXManager.Logging;
 using XemuXManager.Services;
 using XemuXManager.Xemu;
+using XemuXManager.ViewModels.Pages;
+using XemuXManager.Views.Dialogs;
 
 namespace XemuXManager.Views.Pages;
 
@@ -25,7 +28,7 @@ public partial class XemuGameInfoPage : UserControl
     private readonly XboxDescriptionMatchStore _descriptionMatchStore = new XboxDescriptionMatchStore(
         Path.Combine(XemuAppDataPaths.RootDirectory, "xbox_description_matches.json"));
 
-    private readonly XemuMetadata _metadata = new XemuMetadata();
+    private XemuMetadata _metadata = new XemuMetadata();
     private Bitmap? _frontArtBitmap;
     private Bitmap? _backArtBitmap;
     private XboxDescriptionCatalog? _descriptionCatalog;
@@ -52,6 +55,7 @@ public partial class XemuGameInfoPage : UserControl
         _goBack = goBack;
         _renameGame = renameGame;
         _openPerGameSettings = openPerGameSettings;
+        _metadata = game.Metadata ?? new XemuMetadata();
         _metadata.Initialize(XemuAppDataPaths.CoversDirectory);
         _focusRenameOnAttach = focusRename;
         BackButton.IsVisible = showBackButton;
@@ -63,6 +67,10 @@ public partial class XemuGameInfoPage : UserControl
             {
                 _focusRenameOnAttach = false;
                 FocusRenameEditor();
+            }
+            else
+            {
+                GameInfoScrollViewer.Focus();
             }
         };
         DetachedFromVisualTree += (_, _) =>
@@ -83,7 +91,7 @@ public partial class XemuGameInfoPage : UserControl
     {
         if (e.PropertyName == nameof(GameEntry.BoxArtPath))
         {
-            SetFrontArtwork(_game.BoxArtPath);
+            SetFrontArtwork(_game.BoxArtPath, refresh: true);
         }
         else if (e.PropertyName == nameof(GameEntry.Name))
         {
@@ -109,6 +117,105 @@ public partial class XemuGameInfoPage : UserControl
 
     private void OnBackClick(object? sender, RoutedEventArgs e) => _goBack();
 
+    private async void OnGameIdLookupClick(object? sender, RoutedEventArgs e)
+    {
+        string input = GameIdTextBox.Text?.Trim() ?? string.Empty;
+        if (input.Length == 0)
+        {
+            PageStatusText.Text = "Enter a Title ID, XDB tag, or game name.";
+            return;
+        }
+
+        GameIdLookupButton.IsEnabled = false;
+        try
+        {
+            PageStatusText.Text = "Looking up game information...";
+            await _metadata.LoadAsync();
+            (string? name, string? rating, string? titleId)? result = _metadata.Lookup(input);
+            if (result == null)
+            {
+                PageStatusText.Text = "No match found. Try a Title ID, XDB tag, or game name.";
+                return;
+            }
+
+            (string? name, string? rating, string? titleId) = result.Value;
+            string? tag = titleId == null ? null : _metadata.GetTagFromTitleId(titleId);
+            if (TopLevel.GetTopLevel(this) is not Window owner)
+            {
+                PageStatusText.Text = "The match confirmation dialog is unavailable.";
+                return;
+            }
+
+            ConfirmGameInfoDialog dialog = new ConfirmGameInfoDialog(name, titleId, tag, rating);
+            bool keepMatch = await dialog.ShowDialog<bool>(owner);
+            if (!keepMatch)
+            {
+                PageStatusText.Text = "Match not kept; game information was not changed.";
+                return;
+            }
+
+            if (titleId != null)
+            {
+                _game.TitleId = titleId;
+            }
+
+            if (tag != null)
+            {
+                _game.Tag = tag;
+            }
+
+            if (rating != null)
+            {
+                _game.CompatibilityStatus = rating;
+            }
+
+            GameIdTextBox.Text = _game.Tag ?? _game.TitleId ?? input;
+            UpdateGameDetails();
+
+            bool saved = App.Services.GetRequiredService<XemuLibraryPageViewModel>().SaveGameInfo(_game);
+            PageStatusText.Text = saved
+                ? $"Kept {name ?? _game.Name} [{titleId ?? "no Game ID"}]."
+                : "Match applied, but the game information could not be saved.";
+
+            if (titleId != null)
+            {
+                await RefreshFrontArtworkAsync(titleId);
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuGameInfoPage>($"Could not look up game information for '{input}'.");
+            Logger.LogExceptionDetails<XemuGameInfoPage>(ex);
+            PageStatusText.Text = $"Could not look up game information: {ex.Message}";
+        }
+        finally
+        {
+            GameIdLookupButton.IsEnabled = true;
+        }
+    }
+
+    private async Task RefreshFrontArtworkAsync(string titleId)
+    {
+        try
+        {
+            await _metadata.DownloadBoxArtAsync(titleId, refresh: true);
+            string? artworkPath = _metadata.GetBoxArtPath(titleId);
+            if (artworkPath == null)
+            {
+                PageStatusText.Text = $"Saved the match, but no front cover was found for '{titleId}'.";
+                return;
+            }
+
+            _game.BoxArtPath = artworkPath;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuGameInfoPage>($"Could not refresh the front cover for '{_game.Name}'.");
+            Logger.LogExceptionDetails<XemuGameInfoPage>(ex);
+            PageStatusText.Text = $"Saved the match, but could not refresh the front cover: {ex.Message}";
+        }
+    }
+
     public void FocusRenameEditor()
     {
         RenameTextBox.Focus();
@@ -124,6 +231,12 @@ public partial class XemuGameInfoPage : UserControl
             return true;
         }
 
+        if (ReferenceEquals(textBox, GameIdTextBox))
+        {
+            GameIdTextBox.SelectAll();
+            return true;
+        }
+
         if (ReferenceEquals(textBox, DescriptionSearchTextBox))
         {
             DescriptionSearchTextBox.SelectAll();
@@ -134,6 +247,36 @@ public partial class XemuGameInfoPage : UserControl
     }
 
     public void FocusLaunchButton() => LaunchButton.Focus();
+
+    private void OnScrollKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (!ReferenceEquals(sender, GameInfoScrollViewer) || !GameInfoScrollViewer.IsFocused)
+        {
+            return;
+        }
+
+        const double scrollAmount = 60;
+        double maximumOffset = Math.Max(
+            0,
+            GameInfoScrollViewer.Extent.Height - GameInfoScrollViewer.Viewport.Height);
+        double offset = GameInfoScrollViewer.Offset.Y;
+
+        if (e.Key == Key.Down)
+        {
+            offset = Math.Min(maximumOffset, offset + scrollAmount);
+        }
+        else if (e.Key == Key.Up)
+        {
+            offset = Math.Max(0, offset - scrollAmount);
+        }
+        else
+        {
+            return;
+        }
+
+        GameInfoScrollViewer.Offset = new Avalonia.Point(GameInfoScrollViewer.Offset.X, offset);
+        e.Handled = true;
+    }
 
     public void ScrollByRightThumb(short axis)
     {
@@ -234,10 +377,11 @@ public partial class XemuGameInfoPage : UserControl
     private void UpdateGameDetails()
     {
         GameNameText.Text = _game.Name;
+        GameIdTextBox.Text = _game.Tag ?? _game.TitleId ?? string.Empty;
         GameDetailsText.Text = string.Join(Environment.NewLine, new[]
         {
             _game.CompatibilityStatus == null ? null : $"Compatibility: {_game.CompatibilityStatus}",
-            _game.TitleId == null ? null : $"Title ID: {_game.TitleId}", _game.Tag == null ? null : $"XDB Tag: {_game.Tag}",
+            _game.Tag == null ? null : $"XDB Tag: {_game.Tag}",
             _game.PlaytimeDisplay.Length == 0 ? "Playtime: None recorded" : _game.PlaytimeDisplay, $"Last played: {_game.LastPlayed?.ToString("g") ?? "Never"}",
             $"File: {_game.FilePath}"
         }.Where(value => value != null));
@@ -559,9 +703,9 @@ public partial class XemuGameInfoPage : UserControl
         return string.Join($"{Environment.NewLine}{Environment.NewLine}", rows);
     }
 
-    private void SetFrontArtwork(string? path)
+    private void SetFrontArtwork(string? path, bool refresh = false)
     {
-        if (string.Equals(path, _frontArtPath, StringComparison.OrdinalIgnoreCase))
+        if (!refresh && string.Equals(path, _frontArtPath, StringComparison.OrdinalIgnoreCase))
         {
             FrontArtPlaceholder.IsVisible = string.IsNullOrWhiteSpace(path) || !File.Exists(path);
             return;

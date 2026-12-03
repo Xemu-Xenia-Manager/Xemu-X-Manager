@@ -14,6 +14,18 @@ public sealed class XboxDescriptionCatalogTests
     }
 
     [Test]
+    public async Task EmbeddedCatalogFindsDescriptionByXboxTitleId()
+    {
+        XboxDescriptionCatalog catalog = await XboxDescriptionDatabase.LoadAsync();
+
+        IReadOnlyList<XemuXManager.Database.Models.Xbox.XboxDescription> matches =
+            catalog.FindByTitleId("0x4D4A0009");
+
+        Assert.That(matches, Has.Count.EqualTo(1));
+        Assert.That(matches[0].Name, Is.EqualTo("Advent Rising"));
+    }
+
+    [Test]
     public async Task ExactNameLookupKeepsAmbiguousMatches()
     {
         XboxDescriptionCatalog catalog = await XboxDescriptionDatabase.LoadAsync();

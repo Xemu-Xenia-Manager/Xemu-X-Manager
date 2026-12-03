@@ -24,11 +24,14 @@ public sealed class XemuLibraryPageViewModel
     public void SaveGameInfo()
     {
         GameEntry? game = PerGameSettingsContext.CurrentGame;
-        if (game == null)
+        if (game != null)
         {
-            return;
+            SaveGameInfo(game);
         }
+    }
 
+    public bool SaveGameInfo(GameEntry game)
+    {
         try
         {
             Directory.CreateDirectory(XemuAppDataPaths.RootDirectory);
@@ -43,11 +46,13 @@ public sealed class XemuLibraryPageViewModel
             {
                 WriteIndented = true
             }));
+            return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
             Logger.Error<XemuLibraryPageViewModel>("Could not save Xemu game metadata.");
             Logger.LogExceptionDetails<XemuLibraryPageViewModel>(ex);
+            return false;
         }
     }
 

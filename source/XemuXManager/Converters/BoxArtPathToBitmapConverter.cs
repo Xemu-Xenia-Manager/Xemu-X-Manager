@@ -8,8 +8,8 @@ namespace XemuXManager.Converters;
 
 public sealed class BoxArtPathToBitmapConverter : IValueConverter
 {
-    private readonly Dictionary<string, Bitmap> _bitmaps = new Dictionary<string, Bitmap>(StringComparer.OrdinalIgnoreCase);
-    private readonly HashSet<string> _failedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, CachedBitmap> _bitmaps = new Dictionary<string, CachedBitmap>(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, DateTime> _failedPaths = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
@@ -18,30 +18,44 @@ public sealed class BoxArtPathToBitmapConverter : IValueConverter
             return null;
         }
 
-        if (_bitmaps.TryGetValue(path, out Bitmap? bitmap))
+        DateTime lastWriteTime = File.GetLastWriteTimeUtc(path);
+        if (_bitmaps.TryGetValue(path, out CachedBitmap? cachedBitmap))
         {
-            return bitmap;
+            if (cachedBitmap.LastWriteTime == lastWriteTime)
+            {
+                return cachedBitmap.Bitmap;
+            }
         }
 
-        if (!_failedPaths.Add(path))
+        if (_failedPaths.TryGetValue(path, out DateTime failedAt)
+            && failedAt == lastWriteTime)
         {
-            return null;
+            return cachedBitmap?.Bitmap;
         }
 
         try
         {
-            bitmap = new Bitmap(path);
-            _bitmaps.Add(path, bitmap);
+            Bitmap bitmap = new Bitmap(path);
+            if (cachedBitmap != null)
+            {
+                cachedBitmap.Bitmap.Dispose();
+            }
+
+            _bitmaps[path] = new CachedBitmap(lastWriteTime, bitmap);
+            _failedPaths.Remove(path);
             return bitmap;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
+            _failedPaths[path] = lastWriteTime;
             Logger.Warning<BoxArtPathToBitmapConverter>($"Could not load game artwork from '{path}'.");
             Logger.LogExceptionDetails<BoxArtPathToBitmapConverter>(ex);
-            return null;
+            return cachedBitmap?.Bitmap;
         }
     }
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         => throw new NotSupportedException();
+
+    private sealed record CachedBitmap(DateTime LastWriteTime, Bitmap Bitmap);
 }

@@ -1,0 +1,47 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="XemuXManager.Views.Dialogs.ConfirmGameInfoDialog"
+        Title="Keep This Info?"
+        Width="560"
+        Height="360"
+        MinWidth="460"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+    <Grid RowDefinitions="*,Auto"
+          Margin="24"
+          RowSpacing="20">
+        <StackPanel Spacing="12">
+            <TextBlock Text="Keep This Info?"
+                       FontSize="22"
+                       FontWeight="Bold" />
+            <TextBlock Text="This match will update the game's saved metadata and refresh its front cover."
+                       TextWrapping="Wrap" />
+            <Border Padding="12"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <StackPanel Spacing="6">
+                    <TextBlock x:Name="MatchNameText"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap" />
+                    <TextBlock x:Name="MatchTitleIdText"
+                               TextWrapping="Wrap" />
+                    <TextBlock x:Name="MatchTagText"
+                               TextWrapping="Wrap" />
+                    <TextBlock x:Name="MatchCompatibilityText"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Spacing="8">
+            <Button Content="Cancel"
+                    Click="OnCancelClick" />
+            <Button Content="Keep This Info"
+                    Click="OnKeepClick" />
+        </StackPanel>
+    </Grid>
+</Window>

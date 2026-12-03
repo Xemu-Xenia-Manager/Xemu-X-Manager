@@ -395,18 +395,6 @@ public class XemuMetadata
 
         if (gameName.Contains("/"))
         {
-            string tagFile = Path.Combine(_coversDir, $"{gameName.Replace("/", "_")}.jpg");
-            if (File.Exists(tagFile))
-            {
-                return tagFile;
-            }
-
-            string tagFilePng = Path.Combine(_coversDir, $"{gameName.Replace("/", "_")}.png");
-            if (File.Exists(tagFilePng))
-            {
-                return tagFilePng;
-            }
-
             string? resolvedId = ResolveTitleIdFromTag(gameName);
             if (resolvedId != null)
             {
@@ -421,6 +409,18 @@ public class XemuMetadata
                 {
                     return byResolvedPng;
                 }
+            }
+
+            string tagFile = Path.Combine(_coversDir, $"{gameName.Replace("/", "_")}.jpg");
+            if (File.Exists(tagFile))
+            {
+                return tagFile;
+            }
+
+            string tagFilePng = Path.Combine(_coversDir, $"{gameName.Replace("/", "_")}.png");
+            if (File.Exists(tagFilePng))
+            {
+                return tagFilePng;
             }
         }
 
@@ -467,7 +467,7 @@ public class XemuMetadata
         return null;
     }
 
-    public async Task DownloadBoxArtAsync(string gameName)
+    public async Task DownloadBoxArtAsync(string gameName, bool refresh = false)
     {
         string? folder = null;
         string? titleId = null;
@@ -521,22 +521,20 @@ public class XemuMetadata
             ? Path.Combine(_coversDir, $"{titleId}.jpg")
             : Path.Combine(_coversDir, $"{folder.Replace("/", "_")}.jpg");
 
-        if (File.Exists(localPath))
+        if (!refresh && File.Exists(localPath))
         {
             return;
         }
 
         string url = $"{XdbBase}titles/{folder.Replace('_', '/')}/cover_front.jpg";
 
-        try
+        byte[] bytes = await Client.GetByteArrayAsync(url);
+        if (bytes.Length <= 100)
         {
-            byte[] bytes = await Client.GetByteArrayAsync(url);
-            if (bytes.Length > 100)
-            {
-                await File.WriteAllBytesAsync(localPath, bytes);
-            }
+            throw new InvalidDataException($"The XDB artwork response for '{gameName}' was incomplete.");
         }
-        catch { }
+
+        await File.WriteAllBytesAsync(localPath, bytes);
     }
 
     private static string? ExtractTagFromUrl(string url)

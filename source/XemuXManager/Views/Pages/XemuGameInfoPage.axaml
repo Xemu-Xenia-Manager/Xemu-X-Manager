@@ -19,6 +19,8 @@
         </StackPanel>
         <ScrollViewer x:Name="GameInfoScrollViewer"
                       Grid.Row="1"
+                      Focusable="True"
+                      KeyDown="OnScrollKeyDown"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
             <Grid ColumnDefinitions="*,1.2*"
@@ -113,6 +115,18 @@
                             <TextBlock Text="Game Details"
                                        FontSize="18"
                                        FontWeight="Bold" />
+                            <Grid ColumnDefinitions="Auto,*,Auto"
+                                  ColumnSpacing="8">
+                                <TextBlock Text="Game ID"
+                                           VerticalAlignment="Center" />
+                                <TextBox x:Name="GameIdTextBox"
+                                         Grid.Column="1"
+                                         PlaceholderText="Title ID, XDB Tag, or Game Name" />
+                                <Button x:Name="GameIdLookupButton"
+                                        Grid.Column="2"
+                                        Content="Lookup"
+                                        Click="OnGameIdLookupClick" />
+                            </Grid>
                             <TextBlock x:Name="GameDetailsText"
                                        TextWrapping="Wrap" />
                         </StackPanel>

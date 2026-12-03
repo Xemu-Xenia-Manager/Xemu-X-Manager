@@ -9,6 +9,7 @@ using Avalonia.Platform.Storage;
 using XemuXManager.Logging;
 using XemuXManager.Xemu;
 using XemuXManager.ViewModels.Pages;
+using XemuXManager.Views.Dialogs;
 
 namespace XemuXManager.Views.Pages;
 
@@ -66,7 +67,37 @@ public partial class XemuPerGameSettingsPage : UserControl
         }
     }
 
-    private void OnLookupClick(object? sender, RoutedEventArgs e) => _viewModel?.DoLookup();
+    private async void OnLookupClick(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel == null)
+        {
+            return;
+        }
+
+        (string? Name, string? Rating, string? TitleId, string? Tag)? match = _viewModel.FindLookupMatch();
+        if (match == null)
+        {
+            return;
+        }
+
+        if (TopLevel.GetTopLevel(this) is not Window owner)
+        {
+            _viewModel.StatusMessage = "The match confirmation dialog is unavailable.";
+            return;
+        }
+
+        (string? name, string? rating, string? titleId, string? tag) = match.Value;
+        ConfirmGameInfoDialog dialog = new ConfirmGameInfoDialog(name, titleId, tag, rating);
+        bool keepMatch = await dialog.ShowDialog<bool>(owner);
+        if (keepMatch)
+        {
+            await _viewModel.ApplyLookupAsync(match.Value);
+        }
+        else
+        {
+            _viewModel.CancelLookup();
+        }
+    }
 
     private async void OnBrowseBootRom(object? sender, RoutedEventArgs e)
     {

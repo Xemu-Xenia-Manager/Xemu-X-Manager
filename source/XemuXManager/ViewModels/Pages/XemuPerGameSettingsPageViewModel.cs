@@ -410,57 +410,89 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
 
     private bool CanSaveSettings() => IsSettingsLoaded;
 
-    public void DoLookup()
+    public (string? Name, string? Rating, string? TitleId, string? Tag)? FindLookupMatch()
     {
         string input = GameIdInput?.Trim() ?? "";
         if (string.IsNullOrEmpty(input))
         {
-            return;
+            StatusMessage = "Enter a Title ID, XDB tag, or game name.";
+            return null;
         }
 
         (string? name, string? rating, string? titleId)? result = _metadata.Lookup(input);
         if (result == null)
         {
             StatusMessage = "Not found — try a Title ID, Tag, or game name";
-            return;
+            return null;
         }
 
         (string? name, string? rating, string? titleId) = result.Value;
+        string? tag = titleId == null ? null : _metadata.GetTagFromTitleId(titleId);
+        StatusMessage = $"Found: {name ?? "Unknown game"} [{titleId ?? "no Game ID"}]. Review the match.";
 
+        return (name, rating, titleId, tag);
+    }
+
+    public void CancelLookup()
+    {
+        StatusMessage = "Match not kept; game information was not changed.";
+    }
+
+    public async Task ApplyLookupAsync((string? Name, string? Rating, string? TitleId, string? Tag) match)
+    {
+        string? titleId = match.TitleId;
         if (titleId != null)
         {
             _game.TitleId = titleId;
+            if (match.Tag != null)
+            {
+                _game.Tag = match.Tag;
+            }
         }
 
-        if (rating != null)
+        if (match.Rating != null)
         {
-            _game.CompatibilityStatus = rating;
+            _game.CompatibilityStatus = match.Rating;
         }
 
-        string displayName = name ?? _game.Tag ?? "?";
-        string compatText = rating ?? "no compat data";
-        StatusMessage = $"Found: {displayName} [{titleId}] {compatText}";
+        GameIdInput = match.Tag ?? titleId ?? GameIdInput;
+        bool saved = App.Services.GetRequiredService<XemuLibraryPageViewModel>().SaveGameInfo(_game);
+        string compatibilityText = match.Rating ?? "no compatibility data";
+        StatusMessage = saved
+            ? $"Kept {match.Name ?? _game.Name} [{titleId ?? "no Game ID"}] — {compatibilityText}."
+            : "Match applied, but the game information could not be saved.";
 
-        // Download box art and refresh
         if (titleId != null)
         {
-            _ = DownloadArtSafeAsync(titleId);
+            await DownloadArtSafeAsync(titleId);
         }
-
-        // Persist to game_info.json
-        App.Services.GetRequiredService<XemuLibraryPageViewModel>().SaveGameInfo();
     }
 
-    private async Task DownloadArtSafeAsync(string titleId)
+    private async Task DownloadArtSafeAsync(string artworkLookupKey)
     {
         try
         {
-            await _metadata.DownloadBoxArtAsync(titleId);
+            await _metadata.DownloadBoxArtAsync(artworkLookupKey, refresh: true);
+            string? artworkPath = _metadata.GetBoxArtPath(artworkLookupKey);
+            if (artworkPath == null)
+            {
+                Logger.Warning<XemuPerGameSettingsPageViewModel>(
+                    $"No front-cover artwork was found for '{artworkLookupKey}'.");
+                StatusMessage = $"No front-cover artwork was found for '{artworkLookupKey}'.";
+                return;
+            }
+
             Avalonia.Threading.Dispatcher.UIThread.Invoke(() =>
             {
-                _game.BoxArtPath = _metadata.GetBoxArtPath(titleId);
+                _game.BoxArtPath = artworkPath;
             });
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuPerGameSettingsPageViewModel>(
+                $"Could not download artwork for '{_game.Name}'.");
+            Logger.LogExceptionDetails<XemuPerGameSettingsPageViewModel>(ex);
+            StatusMessage = "The game was matched, but its artwork could not be downloaded.";
+        }
     }
 }

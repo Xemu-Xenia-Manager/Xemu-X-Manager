@@ -1148,13 +1148,15 @@ public partial class XemuLibraryView : UserControl
                 game.CompatibilityStatus = rating;
                 game.TitleId = titleId;
                 game.Tag = titleId == null ? null : _metadata.GetTagFromTitleId(titleId);
-                game.BoxArtPath = _metadata.GetBoxArtPath(game.Name);
                 if (_savedGameInfo.TryGetValue(Path.GetFullPath(game.FilePath), out XemuLibraryPageViewModel.SavedGameInfo? savedInfo))
                 {
                     game.TitleId = savedInfo.TitleId ?? game.TitleId;
                     game.Tag = savedInfo.Tag ?? game.Tag;
                     game.CompatibilityStatus = savedInfo.CompatibilityStatus ?? game.CompatibilityStatus;
                 }
+
+                game.BoxArtPath = _metadata.GetBoxArtPath(game.TitleId ?? game.Tag ?? game.Name)
+                                  ?? _metadata.GetBoxArtPath(game.Name);
             }
 
             string? selectedPath = (GameList.SelectedItem as GameEntry)?.FilePath;
@@ -1179,8 +1181,9 @@ public partial class XemuLibraryView : UserControl
     {
         try
         {
-            await _metadata.DownloadBoxArtAsync(game.Name);
-            game.BoxArtPath = _metadata.GetBoxArtPath(game.Name);
+            string lookupKey = game.TitleId ?? game.Tag ?? game.Name;
+            await _metadata.DownloadBoxArtAsync(lookupKey);
+            game.BoxArtPath = _metadata.GetBoxArtPath(lookupKey) ?? _metadata.GetBoxArtPath(game.Name);
         }
         catch (Exception ex)
         {
