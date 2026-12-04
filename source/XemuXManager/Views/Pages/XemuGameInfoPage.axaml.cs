@@ -1,15 +1,10 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Globalization;
-using System.Text;
-using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Microsoft.Extensions.DependencyInjection;
-using XemuXManager.Database;
-using XemuXManager.Database.Models.Xbox;
 using XemuXManager.Logging;
 using XemuXManager.Services;
 using XemuXManager.Xemu;
@@ -25,16 +20,11 @@ public partial class XemuGameInfoPage : UserControl
     private Func<GameEntry, string, Task<bool>> _renameGame = null!;
     private Action? _openPerGameSettings;
 
-    private readonly XboxDescriptionMatchStore _descriptionMatchStore = new XboxDescriptionMatchStore(
-        Path.Combine(XemuAppDataPaths.RootDirectory, "xbox_description_matches.json"));
-
     private XemuMetadata _metadata = new XemuMetadata();
     private Bitmap? _frontArtBitmap;
     private Bitmap? _backArtBitmap;
-    private XboxDescriptionCatalog? _descriptionCatalog;
     private string? _frontArtPath;
     private string? _backArtPath;
-    private bool _isDescriptionSearchInProgress;
     private bool _backArtworkAttempted;
     private bool _focusRenameOnAttach;
 
@@ -82,7 +72,6 @@ public partial class XemuGameInfoPage : UserControl
             _backArtBitmap = null;
         };
         UpdateGameDetails();
-        _ = LoadGameDescriptionAsync();
         SetFrontArtwork(_game.BoxArtPath);
         _ = LoadBackArtworkAsync();
     }
@@ -98,7 +87,6 @@ public partial class XemuGameInfoPage : UserControl
             GameNameText.Text = _game.Name;
             RenameTextBox.Text = _game.Name;
             UpdateGameDetails();
-            _ = LoadGameDescriptionAsync();
         }
         else if (e.PropertyName is nameof(GameEntry.TitleId)
                  or nameof(GameEntry.Tag)
@@ -234,12 +222,6 @@ public partial class XemuGameInfoPage : UserControl
         if (ReferenceEquals(textBox, GameIdTextBox))
         {
             GameIdTextBox.SelectAll();
-            return true;
-        }
-
-        if (ReferenceEquals(textBox, DescriptionSearchTextBox))
-        {
-            DescriptionSearchTextBox.SelectAll();
             return true;
         }
 
@@ -384,322 +366,6 @@ public partial class XemuGameInfoPage : UserControl
             _game.PlaytimeDisplay.Length == 0 ? "Playtime: None recorded" : _game.PlaytimeDisplay, $"Last played: {_game.LastPlayed?.ToString("g") ?? "Never"}",
             $"File: {_game.FilePath}"
         }.Where(value => value != null));
-    }
-
-    private async Task LoadGameDescriptionAsync()
-    {
-        try
-        {
-            DescriptionStatusText.Text = "Loading game information...";
-            _descriptionCatalog = await XboxDescriptionDatabase.LoadAsync();
-
-            int? savedDescriptionId = await _descriptionMatchStore.FindAsync(_game.TitleId, _game.Name);
-            XboxDescription? savedDescription = savedDescriptionId.HasValue
-                ? _descriptionCatalog.FindById(savedDescriptionId.Value)
-                : null;
-            if (savedDescription != null)
-            {
-                DisplayDescription(savedDescription, "Saved description match.");
-                return;
-            }
-
-            IReadOnlyList<XboxDescription> matches = _descriptionCatalog.FindByTitleId(_game.TitleId);
-            if (matches.Count == 0)
-            {
-                matches = _descriptionCatalog.FindExactNameMatches(_game.Name);
-            }
-
-            if (matches.Count == 1)
-            {
-                DisplayDescription(matches[0], "Matched game description.");
-            }
-            else if (matches.Count > 1)
-            {
-                ShowDescriptionCandidates(matches, "Choose the matching game description.");
-            }
-            else
-            {
-                MoreInfoText.Text = string.Empty;
-                DescriptionCandidatesPanel.Children.Clear();
-                DescriptionCandidatesPanel.IsVisible = false;
-                DescriptionStatusText.Text = "No exact match found. Search to choose a description.";
-            }
-        }
-        catch (Exception ex)
-        {
-            Logger.Error<XemuGameInfoPage>($"Could not load description data for '{_game.Name}'.");
-            Logger.LogExceptionDetails<XemuGameInfoPage>(ex);
-            DescriptionStatusText.Text = $"Could not load game descriptions: {ex.Message}";
-        }
-    }
-
-    private async void OnSearchDescriptionsClick(object? sender, RoutedEventArgs e)
-    {
-        if (_isDescriptionSearchInProgress)
-        {
-            return;
-        }
-
-        string query = DescriptionSearchTextBox.Text?.Trim() ?? string.Empty;
-        if (query.Length == 0)
-        {
-            DescriptionStatusText.Text = "Enter a game title to search.";
-            DescriptionSearchTextBox.Focus();
-            return;
-        }
-
-        _isDescriptionSearchInProgress = true;
-        try
-        {
-            _descriptionCatalog ??= await XboxDescriptionDatabase.LoadAsync();
-            IReadOnlyList<XboxDescription> matches = _descriptionCatalog.Search(query);
-            if (matches.Count == 0)
-            {
-                DescriptionCandidatesPanel.Children.Clear();
-                DescriptionCandidatesPanel.IsVisible = false;
-                DescriptionStatusText.Text = "No descriptions matched that search.";
-                return;
-            }
-
-            ShowDescriptionCandidates(matches, $"Select a description for “{query}”.");
-        }
-        catch (Exception ex)
-        {
-            Logger.Error<XemuGameInfoPage>($"Could not search descriptions for '{query}'.");
-            Logger.LogExceptionDetails<XemuGameInfoPage>(ex);
-            DescriptionStatusText.Text = $"Could not search game descriptions: {ex.Message}";
-        }
-        finally
-        {
-            _isDescriptionSearchInProgress = false;
-        }
-    }
-
-    private void ShowDescriptionCandidates(
-        IReadOnlyList<XboxDescription> descriptions,
-        string status)
-    {
-        DescriptionCandidatesPanel.Children.Clear();
-        foreach (XboxDescription description in descriptions)
-        {
-            int? releaseYear = description.ReleaseDates?
-                .Select(release => release.Year)
-                .FirstOrDefault(year => year.HasValue);
-            string releaseYearText = releaseYear.HasValue ? $", {releaseYear.Value}" : string.Empty;
-            Button candidateButton = new Button
-            {
-                Content = $"{description.Name ?? "Unknown title"}{releaseYearText} (IGDB ID {description.Id})",
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch
-            };
-            candidateButton.Click += async (_, _) => await SelectDescriptionAsync(description);
-            DescriptionCandidatesPanel.Children.Add(candidateButton);
-        }
-
-        DescriptionCandidatesPanel.IsVisible = descriptions.Count > 0;
-        DescriptionStatusText.Text = status;
-        DescriptionCandidatesPanel.Children.FirstOrDefault()?.Focus();
-    }
-
-    private async Task SelectDescriptionAsync(XboxDescription description)
-    {
-        try
-        {
-            await _descriptionMatchStore.SaveAsync(_game.TitleId, _game.Name, description.Id);
-            DisplayDescription(description, "Description saved for this game.");
-        }
-        catch (Exception ex)
-        {
-            Logger.Error<XemuGameInfoPage>($"Could not save description match for '{_game.Name}'.");
-            Logger.LogExceptionDetails<XemuGameInfoPage>(ex);
-            DescriptionStatusText.Text = $"Could not save the selected description: {ex.Message}";
-        }
-    }
-
-    private void DisplayDescription(XboxDescription description, string status)
-    {
-        MoreInfoText.Text = FormatDescription(description);
-        DescriptionCandidatesPanel.Children.Clear();
-        DescriptionCandidatesPanel.IsVisible = false;
-        DescriptionStatusText.Text = status;
-    }
-
-    private static string FormatDescription(XboxDescription description)
-    {
-        List<string> rows = [];
-
-        void AddRow(string label, string? value)
-        {
-            if (!string.IsNullOrWhiteSpace(value))
-            {
-                rows.Add($"{label}: {value.Trim()}");
-            }
-        }
-
-        string FormatReferences(IEnumerable<XboxDescriptionReference>? references)
-        {
-            return references == null
-                ? string.Empty
-                : string.Join(", ", references.Select(reference =>
-                    string.IsNullOrWhiteSpace(reference.Name)
-                        ? reference.Id?.ToString(CultureInfo.InvariantCulture)
-                        : reference.Name));
-        }
-
-        AddRow("IGDB ID", description.Id.ToString(CultureInfo.InvariantCulture));
-        AddRow("Title", description.Name);
-        AddRow("Summary", description.Summary);
-        AddRow("Game Modes", FormatReferences(description.GameModes));
-        AddRow("Genres", FormatReferences(description.Genres));
-        AddRow("Themes", FormatReferences(description.Themes));
-        AddRow("Player Perspectives", FormatReferences(description.PlayerPerspectives));
-        AddRow("Franchises", FormatReferences(description.Franchises));
-        AddRow("Collections", FormatReferences(description.Collections));
-        AddRow("IGDB Rating", description.Rating?.ToString("0.##", CultureInfo.InvariantCulture));
-        AddRow("Aggregated Rating", description.AggregatedRating?.ToString("0.##", CultureInfo.InvariantCulture));
-        AddRow("IGDB Slug", description.Slug);
-        AddRow("IGDB URL", description.Url);
-
-        if (description.MultiplayerModes is { Count: > 0 })
-        {
-            AddRow("Multiplayer Modes", string.Join(
-                Environment.NewLine,
-                description.MultiplayerModes.Select(mode => JsonSerializer.Serialize(mode, new JsonSerializerOptions
-                {
-                    WriteIndented = true
-                }))));
-        }
-
-        if (description.ReleaseDates is { Count: > 0 })
-        {
-            List<string> releaseDates = [];
-            foreach (XboxDescriptionReleaseDate release in description.ReleaseDates)
-            {
-                List<string> details = [];
-                if (release.Date is long epoch && epoch >= -62135596800 && epoch <= 253402300799)
-                {
-                    details.Add(DateTimeOffset.FromUnixTimeSeconds(epoch)
-                        .ToString("d MMM yyyy", CultureInfo.InvariantCulture));
-                }
-                else if (release.Year.HasValue)
-                {
-                    details.Add(release.Year.Value.ToString(CultureInfo.InvariantCulture));
-                }
-
-                if (release.Platform.HasValue)
-                {
-                    details.Add(release.Platform.Value == 11
-                        ? "Original Xbox"
-                        : $"Platform {release.Platform.Value}");
-                }
-
-                if (!string.IsNullOrWhiteSpace(release.ReleaseRegion?.Region))
-                {
-                    details.Add(release.ReleaseRegion.Region);
-                }
-
-                if (details.Count > 0)
-                {
-                    releaseDates.Add(string.Join(" · ", details));
-                }
-            }
-
-            AddRow("Release Dates", string.Join(Environment.NewLine, releaseDates));
-        }
-
-        if (description.InvolvedCompanies is { Count: > 0 })
-        {
-            List<string> companies = [];
-            foreach (XboxDescriptionInvolvedCompany involved in description.InvolvedCompanies)
-            {
-                string role = involved.Developer == true && involved.Publisher == true
-                    ? "Developer / Publisher"
-                    : involved.Developer == true
-                        ? "Developer"
-                        : involved.Publisher == true
-                            ? "Publisher"
-                            : "Company";
-                string company = FormatReferences(involved.Company == null ? null : [involved.Company]);
-                if (!string.IsNullOrWhiteSpace(company))
-                {
-                    companies.Add($"{role}: {company}");
-                }
-            }
-
-            AddRow("Involved Companies", string.Join(Environment.NewLine, companies));
-        }
-
-        if (description.Videos is { Count: > 0 })
-        {
-            List<string> videos = [];
-            foreach (XboxDescriptionVideo video in description.Videos)
-            {
-                List<string> details = [];
-                if (!string.IsNullOrWhiteSpace(video.Title))
-                {
-                    details.Add(video.Title);
-                }
-
-                if (!string.IsNullOrWhiteSpace(video.Name))
-                {
-                    details.Add(video.Name);
-                }
-
-                if (!string.IsNullOrWhiteSpace(video.Url))
-                {
-                    details.Add(video.Url);
-                }
-
-                if (!string.IsNullOrWhiteSpace(video.VideoId))
-                {
-                    details.Add($"Video ID: {video.VideoId}");
-                }
-
-                if (details.Count > 0)
-                {
-                    videos.Add(string.Join(" · ", details));
-                }
-            }
-
-            AddRow("Videos", string.Join(Environment.NewLine, videos));
-        }
-
-        if (description.AgeRatings is { Count: > 0 })
-        {
-            List<string> ageRatings = [];
-            foreach (XboxDescriptionAgeRating ageRating in description.AgeRatings)
-            {
-                List<string> details = [];
-                if (!string.IsNullOrWhiteSpace(ageRating.Organization?.Name))
-                {
-                    details.Add(ageRating.Organization.Name);
-                }
-
-                if (!string.IsNullOrWhiteSpace(ageRating.RatingCategory?.Rating))
-                {
-                    details.Add(ageRating.RatingCategory.Rating);
-                }
-
-                if (details.Count > 0)
-                {
-                    ageRatings.Add(string.Join(": ", details));
-                }
-            }
-
-            AddRow("Age Ratings", string.Join(Environment.NewLine, ageRatings));
-        }
-
-        if (description.AdditionalProperties is { Count: > 0 })
-        {
-            foreach ((string key, JsonElement value) in description.AdditionalProperties)
-            {
-                AddRow($"Additional Data: {key}", JsonSerializer.Serialize(value, new JsonSerializerOptions
-                {
-                    WriteIndented = true
-                }));
-            }
-        }
-
-        return string.Join($"{Environment.NewLine}{Environment.NewLine}", rows);
     }
 
     private void SetFrontArtwork(string? path, bool refresh = false)

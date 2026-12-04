@@ -116,6 +116,12 @@ try {
         $directory = Join-Path $testRoot $packageName
         Expand-Archive -LiteralPath $archive -DestinationPath $directory
 
+        foreach ($requiredFile in @("LICENSE")) {
+            if (-not (Test-Path -LiteralPath (Join-Path $directory $requiredFile) -PathType Leaf)) {
+                throw "Missing $requiredFile in $packageName."
+            }
+        }
+
         $launchCases = @(
             @{ LaunchName = "xemu-x-manager.exe"; TargetName = "xemu-x-manager.exe" },
             @{ LaunchName = "xemu-x-manager-bigscreen.exe"; TargetName = "xemu-x-manager-bigscreen.exe" },

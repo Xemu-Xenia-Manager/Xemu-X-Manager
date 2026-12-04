@@ -5,8 +5,4 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
-  <ItemGroup>
-    <EmbeddedResource Include="xbox_descriptions.json"
-                      LogicalName="XemuXManager.Database.xbox_descriptions.json" />
-  </ItemGroup>
 </Project>

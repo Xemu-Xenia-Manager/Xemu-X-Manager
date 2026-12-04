@@ -137,33 +137,6 @@
                             BorderThickness="1"
                             CornerRadius="8">
                         <StackPanel Spacing="8">
-                            <TextBlock Text="More Info"
-                                       FontSize="18"
-                                       FontWeight="Bold" />
-                            <TextBlock Text="Data: LizardByte GameDB / IGDB"
-                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                       TextWrapping="Wrap" />
-                            <TextBox x:Name="DescriptionSearchTextBox"
-                                     PlaceholderText="Search game descriptions" />
-                            <Button Content="Search Descriptions"
-                                    HorizontalAlignment="Left"
-                                    Click="OnSearchDescriptionsClick" />
-                            <TextBlock x:Name="DescriptionStatusText"
-                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                       TextWrapping="Wrap" />
-                            <StackPanel x:Name="DescriptionCandidatesPanel"
-                                        Spacing="6"
-                                        IsVisible="False" />
-                            <TextBlock x:Name="MoreInfoText"
-                                       TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Border>
-                    <Border Padding="16"
-                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8">
-                        <StackPanel Spacing="8">
                             <TextBlock Text="Rename Game"
                                        FontSize="18"
                                        FontWeight="Bold" />

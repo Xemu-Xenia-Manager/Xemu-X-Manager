@@ -15,6 +15,9 @@ on:
       - "tests/**"
       - "scripts/**"
       - "global.json"
+      - "LICENSE"
+      - "README.md"
+      - "docs/**"
       - ".github/workflows/**"
 
   push:
@@ -26,15 +29,23 @@ on:
       - "tests/**"
       - "scripts/**"
       - "global.json"
+      - "LICENSE"
+      - "README.md"
+      - "docs/**"
       - ".github/workflows/**"
 
   workflow_dispatch:
     inputs:
       create_stable_release:
-        description: "Create stable release (in addition to experimental)"
+        description: "Build and create a stable release draft"
         required: false
         type: boolean
         default: false
+      stable_version:
+        description: "Stable release version tag (for example, v1.0.0)"
+        required: false
+        type: string
+        default: "v1.0.0"
 
 jobs:
   lint:
@@ -57,7 +68,9 @@ jobs:
 
   build_experimental:
     needs: lint
-    if: needs.lint.result == 'success'
+    if: |
+      needs.lint.result == 'success' &&
+      !(github.event_name == 'workflow_dispatch' && inputs.create_stable_release)
     uses: ./.github/workflows/build_job.yml
     with:
       release_type: experimental
@@ -72,6 +85,7 @@ jobs:
     uses: ./.github/workflows/build_job.yml
     with:
       release_type: stable
+      stable_version: ${{ inputs.stable_version }}
 
   create_experimental_release:
     needs: build_experimental
