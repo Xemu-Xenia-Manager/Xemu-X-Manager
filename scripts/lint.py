@@ -107,12 +107,23 @@ def tool_version() -> str | None:
 
 
 def dotnet_sdk_msbuild() -> str | None:
-    """Return the latest .NET SDK's MSBuild.dll when present.
+    """Return the selected .NET SDK's MSBuild.dll when present.
 
     jb defaults to the VS BuildTools MSBuild, which cannot resolve
     Microsoft.NET.SDK.WorkloadAutoImportPropsLocator (.NET 10), so point
-    it at the SDK MSBuild that 'dotnet build' uses instead.
+    it at the SDK MSBuild that 'dotnet build' uses instead. Resolve the
+    version through dotnet so global.json SDK selection is respected.
     """
+    selected = subprocess.run(
+        ["dotnet", "--version"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if selected.returncode != 0:
+        return None
+    selected_version = selected.stdout.strip()
+
     result = subprocess.run(
         ["dotnet", "--list-sdks"],
         capture_output=True,
@@ -123,12 +134,12 @@ def dotnet_sdk_msbuild() -> str | None:
     for line in result.stdout.splitlines():
         # Format: "<version> [<sdk-dir>]"; the dir may contain spaces.
         version, sep, path = line.partition(" [")
-        if not sep:
+        if not sep or version != selected_version:
             continue
         candidate = Path(path.rstrip("]")) / version / "MSBuild.dll"
         if candidate.is_file():
-            candidates.append(candidate)
-    return str(candidates[-1]) if candidates else None
+            return str(candidate)
+    return None
 
 
 def ensure_tool(install: bool, pin: bool) -> Path:
