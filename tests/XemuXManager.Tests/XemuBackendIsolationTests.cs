@@ -181,7 +181,10 @@ public class XemuBackendIsolationTests
                 updatedScan = await backend.ScanLibraryAsync(root);
             }
 
-            Assert.That(updatedScan.Select(game => game.Name), Is.EquivalentTo(new[] { "first", "second" }));
+            Assert.That(updatedScan.Select(game => game.Name), Is.EquivalentTo(new[]
+            {
+                "first", "second"
+            }));
         }
         finally
         {

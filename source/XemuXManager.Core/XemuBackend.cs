@@ -248,10 +248,13 @@ public class XemuBackend : IEmulatorBackend, IDisposable
     private readonly string _playtimePath;
     private readonly string[] _profilePaths;
     private readonly object _libraryCacheLock = new object();
+
     private readonly Dictionary<string, string[]> _libraryFileCache =
         new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+
     private readonly Dictionary<string, FileSystemWatcher> _libraryWatchers =
         new Dictionary<string, FileSystemWatcher>(StringComparer.OrdinalIgnoreCase);
+
     private readonly Dictionary<string, long> _libraryChangeVersions =
         new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
 

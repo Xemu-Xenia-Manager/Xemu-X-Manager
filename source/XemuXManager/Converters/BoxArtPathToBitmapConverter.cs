@@ -9,9 +9,8 @@ namespace XemuXManager.Converters;
 
 public sealed class BoxArtPathToBitmapConverter : IValueConverter
 {
-    private static readonly Lazy<Bitmap> PlaceholderBitmap = new Lazy<Bitmap>(
-        () => new Bitmap(AssetLoader.Open(new Uri(
-            "avares://XemuXManager/Assets/Xbox-Logo-2001-2005-300x300.png"))));
+    private static readonly Lazy<Bitmap> PlaceholderBitmap = new Lazy<Bitmap>(() => new Bitmap(AssetLoader.Open(new Uri(
+        "avares://XemuXManager/Assets/Xbox-Logo-2001-2005-300x300.png"))));
 
     private readonly Dictionary<string, CachedBitmap> _bitmaps = new Dictionary<string, CachedBitmap>(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, FileVersion> _failedPaths = new Dictionary<string, FileVersion>(StringComparer.OrdinalIgnoreCase);

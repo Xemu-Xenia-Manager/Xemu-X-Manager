@@ -147,8 +147,8 @@ public partial class XemuDashboardView : UserControl
         if (_isBigScreen)
         {
             DashboardContentGrid.Margin = isVisible
-                ? new Avalonia.Thickness(52, 36, 52, 84)
-                : new Avalonia.Thickness(52, 36);
+                ? new Thickness(52, 36, 52, 84)
+                : new Thickness(52, 36);
         }
     }
 
@@ -380,10 +380,7 @@ public partial class XemuDashboardView : UserControl
         BackCoverBackground.Source = bitmap;
     }
 
-    private void SetStatusMessage(string message)
-    {
-        StatusText.Text = message;
-    }
+    private void SetStatusMessage(string message) => StatusText.Text = message;
 
     private async void OnLaunchGameClick(object? sender, RoutedEventArgs e)
     {

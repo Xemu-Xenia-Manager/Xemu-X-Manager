@@ -90,7 +90,7 @@ public partial class XemuGameInfoPage : UserControl
     {
         if (e.PropertyName == nameof(GameEntry.BoxArtPath))
         {
-            SetFrontArtwork(_game.BoxArtPath, refresh: true);
+            SetFrontArtwork(_game.BoxArtPath, true);
         }
         else if (e.PropertyName == nameof(GameEntry.Name))
         {
@@ -196,7 +196,7 @@ public partial class XemuGameInfoPage : UserControl
     {
         try
         {
-            await _metadata.DownloadBoxArtAsync(titleId, refresh: true);
+            await _metadata.DownloadBoxArtAsync(titleId, true);
             string? artworkPath = _metadata.GetBoxArtPath(titleId);
             if (artworkPath == null)
             {
@@ -557,7 +557,7 @@ public partial class XemuGameInfoPage : UserControl
             bool hasGameIdentifiers =
                 !string.IsNullOrWhiteSpace(_game.TitleId) || !string.IsNullOrWhiteSpace(_game.Tag);
             bool gameDetailsSaved = !hasGameIdentifiers
-                || App.Services.GetRequiredService<XemuLibraryPageViewModel>().SaveGameInfo(_game);
+                                    || App.Services.GetRequiredService<XemuLibraryPageViewModel>().SaveGameInfo(_game);
 
             _selectedCatalogEntry =
                 _catalog.FindMatch(savedEntry.TitleId, savedEntry.Tag, _game.Name) ?? savedEntry;
@@ -588,11 +588,11 @@ public partial class XemuGameInfoPage : UserControl
             }
         }
         catch (Exception ex) when (ex is IOException
-                                   or UnauthorizedAccessException
-                                   or System.Text.Json.JsonException
-                                   or InvalidDataException
-                                   or InvalidOperationException
-                                   or ArgumentException)
+                                       or UnauthorizedAccessException
+                                       or System.Text.Json.JsonException
+                                       or InvalidDataException
+                                       or InvalidOperationException
+                                       or ArgumentException)
         {
             Logger.Error<XemuGameInfoPage>($"Could not save the selected catalog record for '{_game.Name}'.");
             Logger.LogExceptionDetails<XemuGameInfoPage>(ex);
@@ -636,17 +636,11 @@ public partial class XemuGameInfoPage : UserControl
         CatalogSummaryText.IsVisible = !string.IsNullOrWhiteSpace(entry.Summary);
         string[] fields = new string?[]
             {
-                FormatCatalogField("Title ID", entry.TitleId),
-                FormatCatalogField("XDB Tag", entry.Tag),
-                FormatCatalogField("Game modes", entry.GameModes),
-                FormatCatalogField("Genres", entry.Genres),
-                FormatCatalogField("Themes", entry.Themes),
-                FormatCatalogField("Player perspectives", entry.PlayerPerspectives),
-                FormatCatalogField("Multiplayer", entry.MultiplayerModes),
-                FormatCatalogField("Companies", entry.InvolvedCompanies),
-                FormatCatalogField("Franchises", entry.Franchises),
-                FormatCatalogField("Age ratings", entry.AgeRatings),
-                FormatCatalogField("Collections", entry.Collections),
+                FormatCatalogField("Title ID", entry.TitleId), FormatCatalogField("XDB Tag", entry.Tag), FormatCatalogField("Game modes", entry.GameModes),
+                FormatCatalogField("Genres", entry.Genres), FormatCatalogField("Themes", entry.Themes),
+                FormatCatalogField("Player perspectives", entry.PlayerPerspectives), FormatCatalogField("Multiplayer", entry.MultiplayerModes),
+                FormatCatalogField("Companies", entry.InvolvedCompanies), FormatCatalogField("Franchises", entry.Franchises),
+                FormatCatalogField("Age ratings", entry.AgeRatings), FormatCatalogField("Collections", entry.Collections),
                 FormatCatalogField("Catalog slug", entry.Slug)
             }
             .Where(field => !string.IsNullOrWhiteSpace(field))

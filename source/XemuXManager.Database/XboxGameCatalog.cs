@@ -31,7 +31,13 @@ public sealed class XboxGameCatalog
         _entries = entries;
     }
 
-    public int Count => _entries.Count;
+    public int Count
+    {
+        get
+        {
+            return _entries.Count;
+        }
+    }
 
     public static async Task<XboxGameCatalog> LoadEmbeddedAsync(
         CancellationToken cancellationToken = default)
@@ -297,8 +303,8 @@ public sealed class XboxGameCatalog
             }
 
             bool namesMatch = name.Length > 0
-                && (NormalizeName(existing.Name) == name
-                    || (existing.Aliases ?? []).Any(alias => NormalizeName(alias) == name));
+                              && (NormalizeName(existing.Name) == name
+                                  || (existing.Aliases ?? []).Any(alias => NormalizeName(alias) == name));
             bool identifiersConflict =
                 (titleId.Length > 0 && existingTitleId.Length > 0 && titleId != existingTitleId)
                 || (tag.Length > 0 && existingTag.Length > 0 && tag != existingTag);
@@ -435,7 +441,7 @@ public sealed class XboxGameCatalog
             await File.WriteAllTextAsync(
                 temporaryPath,
                 json,
-                new System.Text.UTF8Encoding(false),
+                new UTF8Encoding(false),
                 cancellationToken);
             File.Move(temporaryPath, fullPath, true);
         }

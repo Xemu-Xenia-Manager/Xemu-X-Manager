@@ -63,8 +63,7 @@ public sealed class XboxGameCatalogTests
             Assert.That(match?.Summary, Is.EqualTo(selected.Summary));
             Assert.That(match?.Aliases, Does.Contain("007 - Agent Under Fire"));
             Assert.That(
-                reloaded.Search("007 - Agent Under Fire").Any(
-                    entry => entry.Name == "James Bond 007: Agent Under Fire"),
+                reloaded.Search("007 - Agent Under Fire").Any(entry => entry.Name == "James Bond 007: Agent Under Fire"),
                 Is.True);
         }
         finally

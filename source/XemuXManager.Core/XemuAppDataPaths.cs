@@ -5,7 +5,7 @@ public static class XemuAppDataPaths
     private const string AppDataDirectoryName = "Xemu-X-Manager";
     private const string LegacyAppDataDirectoryName = "Xemu-Xenia-manager";
     private const string MigrationMarker = ".legacy-app-data-migrated";
-    private static readonly Lazy<string> CachedRootDirectory = new(CreateRootDirectory);
+    private static readonly Lazy<string> CachedRootDirectory = new Lazy<string>(CreateRootDirectory);
 
     public static string RootDirectory
     {
