@@ -5,11 +5,11 @@
         <StackPanel HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Spacing="18">
-            <TextBlock Text="Welcome to Xemu X Manager"
+            <TextBlock Text="XEMU X Bigscreen"
                        FontSize="48"
                        FontWeight="Bold"
                        HorizontalAlignment="Center" />
-            <TextBlock Text="Preparing your Xemu library..."
+            <TextBlock Text="Loading your Xemu library..."
                        Classes="text-secondary"
                        FontSize="20"
                        Opacity="0.8"

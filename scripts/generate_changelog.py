@@ -27,7 +27,7 @@ IGNORE_PATTERNS = [
 ]
 
 PR_NUMBER_RE = re.compile(r"\s*\(#\d+\)$")
-REPOSITORY = "slohcinnhoj/xemu-xenia-manager"
+REPOSITORY = "Xemu-Xenia-Manager/Xemu-X-Manager"
 
 
 def get_commits(since_sha: str) -> list[tuple[str, str]]:

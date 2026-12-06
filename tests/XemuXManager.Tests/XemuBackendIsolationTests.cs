@@ -7,6 +7,40 @@ namespace XemuXManager.Tests;
 public class XemuBackendIsolationTests
 {
     [Test]
+    public async Task MigrateLegacyAppData_CopiesMissingFilesAndPreservesCurrentFiles()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "XemuXManager.Tests", Guid.NewGuid().ToString("N"));
+        string legacyRoot = Path.Combine(root, "legacy");
+        string currentRoot = Path.Combine(root, "current");
+        string legacyConfig = Path.Combine(legacyRoot, "xemu", "xemu.toml");
+        string currentConfig = Path.Combine(currentRoot, "xemu", "xemu.toml");
+
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(legacyConfig)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(currentConfig)!);
+            await File.WriteAllTextAsync(legacyConfig, "legacy config");
+            await File.WriteAllTextAsync(currentConfig, "current config");
+            await File.WriteAllTextAsync(Path.Combine(legacyRoot, "playtime.json"), "legacy playtime");
+
+            XemuAppDataPaths.MigrateLegacyData(legacyRoot, currentRoot);
+
+            Assert.That(await File.ReadAllTextAsync(currentConfig), Is.EqualTo("current config"));
+            Assert.That(await File.ReadAllTextAsync(Path.Combine(currentRoot, "playtime.json")),
+                Is.EqualTo("legacy playtime"));
+            Assert.That(File.Exists(legacyConfig), Is.True);
+            Assert.That(File.Exists(Path.Combine(currentRoot, ".legacy-app-data-migrated")), Is.True);
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
+    }
+
+    [Test]
     public async Task GlobalConfigUsesTheConfiguredStandaloneInstallDirectory()
     {
         string root = Path.Combine(Path.GetTempPath(), "XemuXManager.Tests", Guid.NewGuid().ToString("N"));
@@ -116,5 +150,49 @@ public class XemuBackendIsolationTests
         game.TimePlayed = TimeSpan.FromMinutes(5);
 
         Assert.That(changedProperties, Does.Contain(nameof(GameEntry.PlaytimeDisplay)));
+    }
+
+    [Test]
+    public async Task LibraryScanCacheRefreshesWhenNestedGameFilesChange()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "XemuXManager.Tests", Guid.NewGuid().ToString("N"));
+        string nestedFolder = Path.Combine(root, "nested");
+        Directory.CreateDirectory(nestedFolder);
+        await File.WriteAllTextAsync(Path.Combine(nestedFolder, "first.iso"), string.Empty);
+        XemuBackend backend = new XemuBackend(
+            Path.Combine(root, "xemu"),
+            Path.Combine(root, "playtime.json"));
+
+        try
+        {
+            List<GameEntry> firstScan = await backend.ScanLibraryAsync(root);
+            firstScan[0].Name = "Changed only in this result";
+
+            List<GameEntry> cachedScan = await backend.ScanLibraryAsync(root);
+            Assert.That(cachedScan, Has.Count.EqualTo(1));
+            Assert.That(cachedScan[0].Name, Is.EqualTo("first"));
+            Assert.That(cachedScan[0], Is.Not.SameAs(firstScan[0]));
+
+            await File.WriteAllTextAsync(Path.Combine(nestedFolder, "second.XISO"), string.Empty);
+            List<GameEntry> updatedScan = cachedScan;
+            for (int attempt = 0; attempt < 40 && updatedScan.Count < 2; attempt++)
+            {
+                await Task.Delay(50);
+                updatedScan = await backend.ScanLibraryAsync(root);
+            }
+
+            Assert.That(updatedScan.Select(game => game.Name), Is.EquivalentTo(new[]
+            {
+                "first", "second"
+            }));
+        }
+        finally
+        {
+            backend.Dispose();
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
     }
 }

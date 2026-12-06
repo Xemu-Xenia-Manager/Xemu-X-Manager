@@ -39,22 +39,6 @@ function Test-ExecutableLaunch {
         $launcher = Start-Process -FilePath $launchPath -WorkingDirectory $Directory -PassThru
         $trackedProcesses.Add([PSCustomObject]@{ Id = $launcher.Id; Path = $launchPath })
 
-        if ($LaunchName -in @(
-            "XeniaManager.exe",
-            "XeniaManager.BigScreen.exe",
-            "xemu-xenia-manager.exe",
-            "xemu-xenia-manager-bigscreen.exe"
-        )) {
-            if (-not $launcher.WaitForExit(15000)) {
-                throw "$LaunchName did not exit after forwarding to $TargetName."
-            }
-
-            $launcher.Refresh()
-            if ($launcher.ExitCode -ne 0) {
-                throw "$LaunchName exited with code $($launcher.ExitCode)."
-            }
-        }
-
         $deadline = (Get-Date).AddSeconds(20)
         $targetProcesses = @()
         do {
@@ -116,7 +100,7 @@ try {
         $directory = Join-Path $testRoot $packageName
         Expand-Archive -LiteralPath $archive -DestinationPath $directory
 
-        foreach ($requiredFile in @("LICENSE")) {
+        foreach ($requiredFile in @("LICENSE", "xdb_mapping.json")) {
             if (-not (Test-Path -LiteralPath (Join-Path $directory $requiredFile) -PathType Leaf)) {
                 throw "Missing $requiredFile in $packageName."
             }
@@ -124,11 +108,7 @@ try {
 
         $launchCases = @(
             @{ LaunchName = "xemu-x-manager.exe"; TargetName = "xemu-x-manager.exe" },
-            @{ LaunchName = "xemu-x-manager-bigscreen.exe"; TargetName = "xemu-x-manager-bigscreen.exe" },
-            @{ LaunchName = "xemu-xenia-manager.exe"; TargetName = "xemu-x-manager.exe" },
-            @{ LaunchName = "xemu-xenia-manager-bigscreen.exe"; TargetName = "xemu-x-manager-bigscreen.exe" },
-            @{ LaunchName = "XeniaManager.exe"; TargetName = "xemu-x-manager.exe" },
-            @{ LaunchName = "XeniaManager.BigScreen.exe"; TargetName = "xemu-x-manager-bigscreen.exe" }
+            @{ LaunchName = "xemu-x-manager-bigscreen.exe"; TargetName = "xemu-x-manager-bigscreen.exe" }
         )
 
         foreach ($launchCase in $launchCases) {

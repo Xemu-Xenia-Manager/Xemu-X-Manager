@@ -72,6 +72,8 @@ public partial class XemuLibraryView : UserControl
     public XemuLibraryView(bool isBigScreen)
     {
         InitializeComponent();
+        AttachedToVisualTree += OnAttachedToVisualTree;
+        DetachedFromVisualTree += OnDetachedFromVisualTree;
         _isBigScreen = isBigScreen;
         _backend = App.Services.GetRequiredService<XemuBackend>();
         _displaySettings = App.Services.GetRequiredService<XemuLibraryDisplaySettings>();
@@ -246,6 +248,29 @@ public partial class XemuLibraryView : UserControl
         }
     }
 
+    private void OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        _displaySettings.ZoomLevelChanged += OnDisplaySettingsZoomLevelChanged;
+        RefreshDisplaySettings();
+    }
+
+    private void OnDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+        => _displaySettings.ZoomLevelChanged -= OnDisplaySettingsZoomLevelChanged;
+
+    private void OnDisplaySettingsZoomLevelChanged(object? sender, EventArgs e)
+    {
+        if (!Dispatcher.UIThread.CheckAccess())
+        {
+            Dispatcher.UIThread.Post(RefreshDisplaySettings);
+            return;
+        }
+
+        if (ZoomSlider.Value != _displaySettings.ZoomLevel)
+        {
+            RefreshDisplaySettings();
+        }
+    }
+
     public void RefreshDisplaySettings()
     {
         _refreshingDisplaySettings = true;
@@ -295,10 +320,23 @@ public partial class XemuLibraryView : UserControl
         foreach (Border card in GameGrid.GetVisualDescendants().OfType<Border>()
                      .Where(border => border.Tag is GameEntry))
         {
-            card.Width = 178 * scale;
-            card.Height = 270 * scale;
-            card.Margin = new Thickness(6 * scale);
+            ApplyGameCardZoom(card, scale);
         }
+    }
+
+    private void OnGameCardAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        if (sender is Border card)
+        {
+            ApplyGameCardZoom(card, ZoomSlider.Value);
+        }
+    }
+
+    private static void ApplyGameCardZoom(Border card, double scale)
+    {
+        card.Width = 178 * scale;
+        card.Height = 270 * scale;
+        card.Margin = new Thickness(6 * scale);
     }
 
     private void ScheduleGridZoom()

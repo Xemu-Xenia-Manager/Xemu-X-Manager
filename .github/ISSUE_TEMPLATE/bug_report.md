@@ -25,13 +25,12 @@ Steps to reproduce the behavior:
 
 ## Environment Information
 <!-- Provide details about the environment in which the bug was found, such as: -->
-- OS: [e.g. Windows 11]
-- App Version: [e.g. 1.0.0]
+- OS:
+- App Version:
 
 ## Log File
 <!-- Provide log files for better debugging. Use a service like [Pastebin](https://pastebin.com/) or [Github Gists](https://gist.github.com/) to share logs. Put the urls into rounded brackets -->
 - Xemu X Manager Log: [Pastebin link]()
-- Xemu Log: [Pastebin link]()
 
 ## Additional context
 <!-- Add any other context about the problem here. -->

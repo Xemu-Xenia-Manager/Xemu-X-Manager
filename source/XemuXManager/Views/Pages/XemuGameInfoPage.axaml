@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:icons="using:FluentIcons.Avalonia.Fluent"
+             xmlns:catalog="using:XemuXManager.Database.Models.Xbox"
              x:Class="XemuXManager.Views.Pages.XemuGameInfoPage">
     <Grid Margin="24"
           RowDefinitions="Auto,*"
@@ -47,16 +47,9 @@
                                 <Panel>
                                     <Image x:Name="FrontGameArt"
                                            Stretch="Uniform" />
-                                    <StackPanel x:Name="FrontArtPlaceholder"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                Spacing="8">
-                                        <icons:SymbolIcon Symbol="XboxController"
-                                                          FontSize="40"
-                                                          HorizontalAlignment="Center" />
-                                        <TextBlock Text="No artwork"
-                                                   Opacity="0.65" />
-                                    </StackPanel>
+                                    <Image x:Name="FrontArtPlaceholder"
+                                           Source="avares://XemuXManager/Assets/Xbox-Logo-2001-2005-300x300.png"
+                                           Stretch="Uniform" />
                                 </Panel>
                             </Border>
                         </StackPanel>
@@ -75,16 +68,9 @@
                                 <Panel>
                                     <Image x:Name="BackGameArt"
                                            Stretch="Uniform" />
-                                    <StackPanel x:Name="BackArtPlaceholder"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                Spacing="8">
-                                        <icons:SymbolIcon Symbol="XboxController"
-                                                          FontSize="40"
-                                                          HorizontalAlignment="Center" />
-                                        <TextBlock Text="No artwork"
-                                                   Opacity="0.65" />
-                                    </StackPanel>
+                                    <Image x:Name="BackArtPlaceholder"
+                                           Source="avares://XemuXManager/Assets/Xbox-Logo-2001-2005-300x300.png"
+                                           Stretch="Uniform" />
                                 </Panel>
                             </Border>
                         </StackPanel>
@@ -129,6 +115,67 @@
                             </Grid>
                             <TextBlock x:Name="GameDetailsText"
                                        TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="CatalogDetailsCard"
+                            Padding="16"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Search Local Game Catalog"
+                                       FontSize="18"
+                                       FontWeight="Bold" />
+                            <TextBlock Text="Data: Bundled local catalog"
+                                       Classes="text-secondary" />
+                            <Grid ColumnDefinitions="*,Auto"
+                                  ColumnSpacing="8">
+                                <TextBox x:Name="CatalogSearchTextBox"
+                                         PlaceholderText="Search by game title or description" />
+                                <Button Grid.Column="1"
+                                        Content="Search"
+                                        Click="OnCatalogSearchClick" />
+                            </Grid>
+                            <ListBox x:Name="CatalogSearchResultsList"
+                                     MaxHeight="180"
+                                     IsVisible="False"
+                                     SelectionChanged="OnCatalogSearchSelectionChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="catalog:XboxGameCatalogEntry">
+                                        <StackPanel Spacing="3">
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Summary}"
+                                                       FontSize="12"
+                                                       MaxHeight="36"
+                                                       TextWrapping="Wrap"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock x:Name="CatalogSearchStatusText"
+                                       Text="Search the bundled local catalog for a game description."
+                                       Classes="text-secondary"
+                                       TextWrapping="Wrap" />
+                            <StackPanel x:Name="CatalogDetailsPanel"
+                                        Spacing="8"
+                                        IsVisible="False">
+                                <TextBlock Text="Game Description and Metadata"
+                                           FontSize="16"
+                                           FontWeight="Bold" />
+                                <TextBlock x:Name="CatalogSummaryText"
+                                           TextWrapping="Wrap" />
+                                <TextBlock x:Name="CatalogMetadataText"
+                                           FontSize="13"
+                                           TextWrapping="Wrap" />
+                                <Button x:Name="KeepCatalogInfoButton"
+                                        Content="Keep This Info"
+                                        HorizontalAlignment="Left"
+                                        IsVisible="False"
+                                        Click="OnKeepCatalogInfoClick" />
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                     <Border Padding="16"

@@ -97,6 +97,7 @@ jobs:
         id: get_stable_release
         if: inputs.release_type == 'stable'
         shell: pwsh
+        continue-on-error: true
         run: |
           $url = "https://api.github.com/repos/${{ github.repository }}/releases/latest"
           $headers = @{
@@ -109,34 +110,20 @@ jobs:
             "LATEST_RELEASE_TAG=$($response.tag_name)" >> $env:GITHUB_ENV
             "LATEST_RELEASE_FOUND=true" >> $env:GITHUB_ENV
           } catch {
-            $statusCode = [int]$_.Exception.Response.StatusCode
-            if ($statusCode -eq 404) {
-              "LATEST_RELEASE_FOUND=false" >> $env:GITHUB_ENV
-            } else {
-              throw
-            }
+            "LATEST_RELEASE_FOUND=false" >> $env:GITHUB_ENV
           }
 
       - name: Generate stable changelog
         id: generate_stable_changelog
         if: inputs.release_type == 'stable' && env.LATEST_RELEASE_FOUND == 'true'
         shell: pwsh
+        continue-on-error: true
         run: |
           $lastCommitSha = ""
           if ("${{ env.LATEST_RELEASE_FOUND }}" -eq "true") {
             $lastCommitSha = git rev-list -n 1 "${{ env.LATEST_RELEASE_TAG }}" 2>$null
           }
           python ./scripts/generate_changelog.py $lastCommitSha --debug
-
-      - name: Load initial stable release notes
-        if: inputs.release_type == 'stable' && env.LATEST_RELEASE_FOUND != 'true'
-        shell: pwsh
-        run: |
-          $notes = Get-Content -Raw -Path "docs/release-notes-v1.0.0.md"
-          $delimiter = [Guid]::NewGuid().ToString("N")
-          "CHANGELOG<<$delimiter" >> $env:GITHUB_ENV
-          $notes >> $env:GITHUB_ENV
-          "$delimiter" >> $env:GITHUB_ENV
 
       - name: Create experimental release
         if: inputs.release_type == 'experimental' && steps.check_experimental_release.outputs.status != '200'

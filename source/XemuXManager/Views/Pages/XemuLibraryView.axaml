@@ -238,6 +238,7 @@
                             <DataTemplate x:DataType="xemu:GameEntry">
                                 <Border Classes="game-card"
                                         Classes.selected="{Binding IsSelected}"
+                                        AttachedToVisualTree="OnGameCardAttachedToVisualTree"
                                         Width="178"
                                         Height="270"
                                         Margin="6"
@@ -320,12 +321,6 @@
                                             <Panel>
                                                 <Image Source="{Binding DisplayCoverPath, Converter={StaticResource BoxArtImage}}"
                                                        Stretch="UniformToFill" />
-                                                <icons:SymbolIcon Symbol="XboxController"
-                                                                  FontSize="40"
-                                                                  HorizontalAlignment="Center"
-                                                                  VerticalAlignment="Center"
-                                                                  IsVisible="{Binding !HasDisplayCover}"
-                                                                  Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                             </Panel>
                                         </Border>
                                         <TextBlock Grid.Row="1"
@@ -448,12 +443,6 @@
                                         <Panel>
                                             <Image Source="{Binding DisplayCoverPath, Converter={StaticResource BoxArtImage}}"
                                                    Stretch="UniformToFill" />
-                                            <icons:SymbolIcon Symbol="XboxController"
-                                                              FontSize="24"
-                                                              HorizontalAlignment="Center"
-                                                              VerticalAlignment="Center"
-                                                              IsVisible="{Binding !HasDisplayCover}"
-                                                              Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                         </Panel>
                                     </Border>
                                     <Ellipse Grid.Column="1"

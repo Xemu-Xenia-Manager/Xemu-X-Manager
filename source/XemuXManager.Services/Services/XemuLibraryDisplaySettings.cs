@@ -17,6 +17,8 @@ public sealed class XemuLibraryDisplaySettings
     public bool HasSavedZoom { get; private set; }
     public string? LoadWarning { get; private set; }
 
+    public event EventHandler? ZoomLevelChanged;
+
     public async Task LoadAsync()
     {
         if (_isLoaded)
@@ -73,7 +75,13 @@ public sealed class XemuLibraryDisplaySettings
             throw new ArgumentOutOfRangeException(nameof(zoomLevel));
         }
 
+        if (ZoomLevel == zoomLevel)
+        {
+            return;
+        }
+
         ZoomLevel = zoomLevel;
+        ZoomLevelChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public async Task SaveAsync()

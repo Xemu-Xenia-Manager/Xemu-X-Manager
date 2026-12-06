@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -39,6 +40,12 @@ public partial class XemuDashboardView : UserControl
         _displaySettings = isBigScreen
             ? App.Services.GetRequiredService<XemuLibraryDisplaySettings>()
             : null;
+        if (_displaySettings != null)
+        {
+            AttachedToVisualTree += OnAttachedToVisualTree;
+            DetachedFromVisualTree += OnDetachedFromVisualTree;
+        }
+
         DesktopDashboard.IsVisible = !isBigScreen;
         BigScreenDashboard.IsVisible = isBigScreen;
         RecentGamesList.ItemsSource = _viewModel.RecentGames;
@@ -113,13 +120,35 @@ public partial class XemuDashboardView : UserControl
 
     public void RefreshDisplaySettings() => ApplyBigScreenZoom();
 
+    private void OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        if (_displaySettings == null)
+        {
+            return;
+        }
+
+        _displaySettings.ZoomLevelChanged += OnDisplaySettingsZoomLevelChanged;
+        ApplyBigScreenZoom();
+    }
+
+    private void OnDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        if (_displaySettings != null)
+        {
+            _displaySettings.ZoomLevelChanged -= OnDisplaySettingsZoomLevelChanged;
+        }
+    }
+
+    private void OnDisplaySettingsZoomLevelChanged(object? sender, EventArgs e)
+        => ApplyBigScreenZoom();
+
     public void SetControllerHintsOverlayVisible(bool isVisible)
     {
         if (_isBigScreen)
         {
             DashboardContentGrid.Margin = isVisible
-                ? new Avalonia.Thickness(52, 36, 52, 84)
-                : new Avalonia.Thickness(52, 36);
+                ? new Thickness(52, 36, 52, 84)
+                : new Thickness(52, 36);
         }
     }
 
@@ -270,10 +299,23 @@ public partial class XemuDashboardView : UserControl
                          .OfType<Border>()
                          .Where(border => border.Tag is GameEntry))
             {
-                card.Width = 130 * zoom;
-                card.Height = 190 * zoom;
+                ApplyBigScreenCardZoom(card, zoom);
             }
         });
+    }
+
+    private void OnBigScreenGameCardAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        if (sender is Border card && _displaySettings != null)
+        {
+            ApplyBigScreenCardZoom(card, _displaySettings.ZoomLevel);
+        }
+    }
+
+    private static void ApplyBigScreenCardZoom(Border card, double zoom)
+    {
+        card.Width = 130 * zoom;
+        card.Height = 190 * zoom;
     }
 
     private async void OnRecentGameSelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -338,11 +380,7 @@ public partial class XemuDashboardView : UserControl
         BackCoverBackground.Source = bitmap;
     }
 
-    private void SetStatusMessage(string message)
-    {
-        StatusText.Text = message;
-        BigScreenStatusText.Text = message;
-    }
+    private void SetStatusMessage(string message) => StatusText.Text = message;
 
     private async void OnLaunchGameClick(object? sender, RoutedEventArgs e)
     {
