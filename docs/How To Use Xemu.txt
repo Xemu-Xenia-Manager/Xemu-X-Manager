@@ -1,8 +1,8 @@
 ﻿XEMU X MANAGER
 XEMU AND BIG SCREEN HOW-TO
 
-Xemu X Manager is a standalone manager for Xemu (Original Xbox). Xenia is not
-required. The manager does not include games, BIOS, boot ROMs, or HDD images.
+Xemu X Manager is a standalone manager for Xemu (Original Xbox). The manager
+does not include games, BIOS, boot ROMs, or HDD images.
 Use only files you are legally entitled to use.
 
 1. FIRST-TIME SETUP

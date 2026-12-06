@@ -7,40 +7,6 @@ namespace XemuXManager.Tests;
 public class XemuBackendIsolationTests
 {
     [Test]
-    public async Task MigrateLegacyAppData_CopiesMissingFilesAndPreservesCurrentFiles()
-    {
-        string root = Path.Combine(Path.GetTempPath(), "XemuXManager.Tests", Guid.NewGuid().ToString("N"));
-        string legacyRoot = Path.Combine(root, "legacy");
-        string currentRoot = Path.Combine(root, "current");
-        string legacyConfig = Path.Combine(legacyRoot, "xemu", "xemu.toml");
-        string currentConfig = Path.Combine(currentRoot, "xemu", "xemu.toml");
-
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(legacyConfig)!);
-            Directory.CreateDirectory(Path.GetDirectoryName(currentConfig)!);
-            await File.WriteAllTextAsync(legacyConfig, "legacy config");
-            await File.WriteAllTextAsync(currentConfig, "current config");
-            await File.WriteAllTextAsync(Path.Combine(legacyRoot, "playtime.json"), "legacy playtime");
-
-            XemuAppDataPaths.MigrateLegacyData(legacyRoot, currentRoot);
-
-            Assert.That(await File.ReadAllTextAsync(currentConfig), Is.EqualTo("current config"));
-            Assert.That(await File.ReadAllTextAsync(Path.Combine(currentRoot, "playtime.json")),
-                Is.EqualTo("legacy playtime"));
-            Assert.That(File.Exists(legacyConfig), Is.True);
-            Assert.That(File.Exists(Path.Combine(currentRoot, ".legacy-app-data-migrated")), Is.True);
-        }
-        finally
-        {
-            if (Directory.Exists(root))
-            {
-                Directory.Delete(root, true);
-            }
-        }
-    }
-
-    [Test]
     public async Task GlobalConfigUsesTheConfiguredStandaloneInstallDirectory()
     {
         string root = Path.Combine(Path.GetTempPath(), "XemuXManager.Tests", Guid.NewGuid().ToString("N"));
