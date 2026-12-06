@@ -61,11 +61,6 @@
                                         <Panel>
                                             <Image Source="{Binding BoxArtPath, Converter={StaticResource BoxArtImage}}"
                                                    Stretch="UniformToFill" />
-                                            <TextBlock Text="No artwork"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"
-                                                       IsVisible="{Binding !HasBoxArt}"
-                                                       Opacity="0.6" />
                                         </Panel>
                                     </Border>
                                     <StackPanel Grid.Column="1"
@@ -168,41 +163,10 @@
             </Border>
             <Grid x:Name="DashboardContentGrid"
                   Margin="52,36"
-                  RowDefinitions="*,Auto,Auto"
+                  RowDefinitions="*,Auto"
                   RowSpacing="20">
-                <StackPanel Grid.Row="0"
-                            VerticalAlignment="Center"
-                            HorizontalAlignment="Center"
-                            Spacing="8">
-                    <TextBlock Text="XEMU X MANAGER"
-                               Classes="text-accent"
-                               FontSize="16"
-                               FontWeight="SemiBold"
-                               Opacity="0.8"
-                               HorizontalAlignment="Center"
-                               TextAlignment="Center" />
-                    <TextBlock Text="Welcome back"
-                               FontSize="32"
-                               FontWeight="Bold"
-                               HorizontalAlignment="Center"
-                               TextAlignment="Center" />
-                    <TextBlock x:Name="BigScreenStatusText"
-                               Classes="text-secondary"
-                               FontSize="14"
-                               Opacity="0.8"
-                               HorizontalAlignment="Center"
-                               TextWrapping="Wrap" />
-                </StackPanel>
-
-                <Grid Grid.Row="1"
-                      RowDefinitions="Auto,Auto"
-                      RowSpacing="8">
-                    <TextBlock Text="Recently played"
-                               FontSize="18"
-                               FontWeight="SemiBold"
-                               HorizontalAlignment="Center" />
+                <Grid Grid.Row="0">
                     <ListBox x:Name="BigScreenRecentGamesList"
-                             Grid.Row="1"
                              IsVisible="False"
                              Background="Transparent"
                              BorderThickness="0"
@@ -222,6 +186,7 @@
                             <DataTemplate x:DataType="xemu:GameEntry">
                                 <Border Classes="dashboard-game-card"
                                         Classes.selected="{Binding IsSelected}"
+                                        AttachedToVisualTree="OnBigScreenGameCardAttachedToVisualTree"
                                         Width="130"
                                         Height="190"
                                         Margin="8,4"
@@ -252,11 +217,6 @@
                                             <Panel>
                                                 <Image Source="{Binding BoxArtPath, Converter={StaticResource BoxArtImage}}"
                                                        Stretch="UniformToFill" />
-                                                <TextBlock Text="No artwork"
-                                                           HorizontalAlignment="Center"
-                                                           VerticalAlignment="Center"
-                                                           IsVisible="{Binding !HasBoxArt}"
-                                                           Opacity="0.65" />
                                             </Panel>
                                         </Border>
                                         <TextBlock Grid.Row="1"
@@ -279,7 +239,6 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <StackPanel x:Name="BigScreenEmptyState"
-                                Grid.Row="1"
                                 IsVisible="False"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
@@ -296,7 +255,7 @@
                     </StackPanel>
                 </Grid>
 
-                <StackPanel Grid.Row="2"
+                <StackPanel Grid.Row="1"
                             Orientation="Horizontal"
                             HorizontalAlignment="Center"
                             Spacing="18">

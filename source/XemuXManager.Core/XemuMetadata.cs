@@ -44,9 +44,7 @@ public class XemuMetadata
     {
         _coversDir = !string.IsNullOrEmpty(customPath)
             ? customPath
-            : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Xemu-Xenia-manager", "covers");
+            : XemuAppDataPaths.CoversDirectory;
         Directory.CreateDirectory(_coversDir);
     }
 

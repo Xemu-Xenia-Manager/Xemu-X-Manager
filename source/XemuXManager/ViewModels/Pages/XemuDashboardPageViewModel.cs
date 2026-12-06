@@ -40,6 +40,7 @@ public sealed class XemuDashboardPageViewModel
             .Select(group => group.First())
             .Where(game => !excludedPaths.Contains(XemuLibraryState.NormalizeGamePath(game.FilePath)))
             .ToList();
+        await _backend.AttachPlaytimeAsync(uniqueGames);
         IReadOnlyList<GameEntry> recentGames = XemuLibraryState.GetRecentlyPlayed(uniqueGames, RecentGamesLimit);
 
         Dictionary<string, XemuLibraryPageViewModel.SavedGameInfo> savedGameInfo;

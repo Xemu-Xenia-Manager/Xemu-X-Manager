@@ -5,6 +5,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Microsoft.Extensions.DependencyInjection;
+using XemuXManager.Database;
+using XemuXManager.Database.Models.Xbox;
 using XemuXManager.Logging;
 using XemuXManager.Services;
 using XemuXManager.Xemu;
@@ -23,8 +25,15 @@ public partial class XemuGameInfoPage : UserControl
     private XemuMetadata _metadata = new XemuMetadata();
     private Bitmap? _frontArtBitmap;
     private Bitmap? _backArtBitmap;
+    private XboxGameCatalog? _catalog;
+    private XboxGameCatalogEntry? _selectedCatalogEntry;
+    private Task<XboxGameCatalog>? _catalogLoadTask;
+    private string? _developmentCatalogPath;
+    private string? _userCatalogPath;
     private string? _frontArtPath;
     private string? _backArtPath;
+    private bool _isCatalogSearchInProgress;
+    private bool _isCatalogSaveInProgress;
     private bool _backArtworkAttempted;
     private bool _focusRenameOnAttach;
 
@@ -72,6 +81,7 @@ public partial class XemuGameInfoPage : UserControl
             _backArtBitmap = null;
         };
         UpdateGameDetails();
+        _ = LoadLocalCatalogAsync();
         SetFrontArtwork(_game.BoxArtPath);
         _ = LoadBackArtworkAsync();
     }
@@ -80,7 +90,7 @@ public partial class XemuGameInfoPage : UserControl
     {
         if (e.PropertyName == nameof(GameEntry.BoxArtPath))
         {
-            SetFrontArtwork(_game.BoxArtPath, true);
+            SetFrontArtwork(_game.BoxArtPath, refresh: true);
         }
         else if (e.PropertyName == nameof(GameEntry.Name))
         {
@@ -186,7 +196,7 @@ public partial class XemuGameInfoPage : UserControl
     {
         try
         {
-            await _metadata.DownloadBoxArtAsync(titleId, true);
+            await _metadata.DownloadBoxArtAsync(titleId, refresh: true);
             string? artworkPath = _metadata.GetBoxArtPath(titleId);
             if (artworkPath == null)
             {
@@ -222,6 +232,12 @@ public partial class XemuGameInfoPage : UserControl
         if (ReferenceEquals(textBox, GameIdTextBox))
         {
             GameIdTextBox.SelectAll();
+            return true;
+        }
+
+        if (ReferenceEquals(textBox, CatalogSearchTextBox))
+        {
+            CatalogSearchTextBox.SelectAll();
             return true;
         }
 
@@ -359,13 +375,298 @@ public partial class XemuGameInfoPage : UserControl
     private void UpdateGameDetails()
     {
         GameNameText.Text = _game.Name;
-        GameIdTextBox.Text = _game.Tag ?? _game.TitleId ?? string.Empty;
+        GameIdTextBox.Text = !string.IsNullOrWhiteSpace(_game.Tag)
+            ? _game.Tag
+            : _game.TitleId ?? string.Empty;
         GameDetailsText.Text = string.Join(Environment.NewLine, new[]
         {
-            _game.CompatibilityStatus == null ? null : $"Compatibility: {_game.CompatibilityStatus}", _game.Tag == null ? null : $"XDB Tag: {_game.Tag}",
+            _game.CompatibilityStatus == null ? null : $"Compatibility: {_game.CompatibilityStatus}",
+            string.IsNullOrWhiteSpace(_game.TitleId) ? null : $"Title ID: {_game.TitleId}",
+            string.IsNullOrWhiteSpace(_game.Tag) ? null : $"XDB Tag: {_game.Tag}",
             _game.PlaytimeDisplay.Length == 0 ? "Playtime: None recorded" : _game.PlaytimeDisplay, $"Last played: {_game.LastPlayed?.ToString("g") ?? "Never"}",
             $"File: {_game.FilePath}"
         }.Where(value => value != null));
+        UpdateCatalogDetails();
+    }
+
+    private async Task LoadLocalCatalogAsync()
+    {
+        try
+        {
+            _catalog = await EnsureCatalogLoadedAsync();
+            UpdateCatalogDetails();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidDataException)
+        {
+            Logger.Error<XemuGameInfoPage>("Could not load the bundled local game catalog.");
+            Logger.LogExceptionDetails<XemuGameInfoPage>(ex);
+            CatalogSearchStatusText.Text = $"Could not load local game catalog: {ex.Message}";
+        }
+    }
+
+    private Task<XboxGameCatalog> EnsureCatalogLoadedAsync()
+        => _catalogLoadTask ??= LoadCatalogAsync();
+
+    private async Task<XboxGameCatalog> LoadCatalogAsync()
+    {
+        _developmentCatalogPath = FindDevelopmentCatalogPath();
+        if (_developmentCatalogPath != null)
+        {
+            return await XboxGameCatalog.LoadFromFileAsync(_developmentCatalogPath);
+        }
+
+        _userCatalogPath = Path.Combine(XemuAppDataPaths.RootDirectory, "xboxd_user_entries.json");
+        XboxGameCatalog catalog = await XboxGameCatalogDatabase.LoadAsync();
+        IReadOnlyList<XboxGameCatalogEntry> savedEntries =
+            await XboxGameCatalog.LoadSavedEntriesAsync(_userCatalogPath);
+        catalog.MergeSavedEntries(savedEntries);
+        return catalog;
+    }
+
+    private static string? FindDevelopmentCatalogPath()
+    {
+        string baseDirectory = Path.GetFullPath(AppContext.BaseDirectory);
+        string buildOutputMarker = string.Join(
+            Path.DirectorySeparatorChar,
+            "source",
+            "XemuXManager",
+            "bin",
+            string.Empty);
+        if (!baseDirectory.Contains(buildOutputMarker, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        DirectoryInfo? directory = new DirectoryInfo(baseDirectory);
+        while (directory != null)
+        {
+            string candidate = Path.Combine(
+                directory.FullName,
+                "source",
+                "XemuXManager.Database",
+                "xboxd_final.json");
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+
+            directory = directory.Parent;
+        }
+
+        return null;
+    }
+
+    private async void OnCatalogSearchClick(object? sender, RoutedEventArgs e)
+    {
+        if (_isCatalogSearchInProgress)
+        {
+            return;
+        }
+
+        string query = CatalogSearchTextBox.Text?.Trim() ?? string.Empty;
+        if (query.Length == 0)
+        {
+            CatalogSearchStatusText.Text = "Enter a game title or description to search.";
+            CatalogSearchTextBox.Focus();
+            return;
+        }
+
+        _isCatalogSearchInProgress = true;
+        try
+        {
+            _catalog = await EnsureCatalogLoadedAsync();
+            IReadOnlyList<XboxGameCatalogEntry> matches = _catalog.Search(query);
+            _selectedCatalogEntry = null;
+            KeepCatalogInfoButton.IsVisible = false;
+            CatalogSearchResultsList.SelectedItem = null;
+            CatalogSearchResultsList.ItemsSource = matches;
+            CatalogSearchResultsList.IsVisible = matches.Count > 0;
+            CatalogSearchStatusText.Text = matches.Count == 0
+                ? "No local catalog records matched that search."
+                : $"Found {matches.Count} local catalog record(s). Select one to view details.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidDataException)
+        {
+            Logger.Error<XemuGameInfoPage>($"Could not search the local game catalog for '{query}'.");
+            Logger.LogExceptionDetails<XemuGameInfoPage>(ex);
+            CatalogSearchStatusText.Text = $"Could not search the local game catalog: {ex.Message}";
+        }
+        finally
+        {
+            _isCatalogSearchInProgress = false;
+        }
+    }
+
+    private void OnCatalogSearchSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (CatalogSearchResultsList.SelectedItem is XboxGameCatalogEntry entry)
+        {
+            _selectedCatalogEntry = entry;
+            DisplayCatalogEntry(entry);
+            KeepCatalogInfoButton.Content = "Keep This Info";
+            KeepCatalogInfoButton.IsEnabled = true;
+            KeepCatalogInfoButton.IsVisible = true;
+            CatalogSearchStatusText.Text =
+                "Select Keep This Info to apply available identifiers to Game Details and save the match.";
+        }
+    }
+
+    private async void OnKeepCatalogInfoClick(object? sender, RoutedEventArgs e)
+    {
+        if (_isCatalogSaveInProgress || _catalog == null || _selectedCatalogEntry == null)
+        {
+            return;
+        }
+
+        _isCatalogSaveInProgress = true;
+        KeepCatalogInfoButton.IsEnabled = false;
+        try
+        {
+            XboxGameCatalogEntry selectedEntry = _selectedCatalogEntry;
+            XboxGameCatalogEntry savedEntry = XboxGameCatalog.CreateSavedEntry(
+                selectedEntry,
+                _game.TitleId,
+                _game.Tag,
+                _game.Name);
+
+            if (_developmentCatalogPath != null)
+            {
+                await _catalog.SaveUpdatedEntryAsync(
+                    _developmentCatalogPath,
+                    selectedEntry,
+                    savedEntry);
+            }
+            else
+            {
+                _userCatalogPath ??= Path.Combine(XemuAppDataPaths.RootDirectory, "xboxd_user_entries.json");
+                await XboxGameCatalog.SaveUserEntryAsync(_userCatalogPath, savedEntry);
+                _catalog.MergeSavedEntries([savedEntry]);
+            }
+
+            if (string.IsNullOrWhiteSpace(_game.TitleId) && !string.IsNullOrWhiteSpace(savedEntry.TitleId))
+            {
+                _game.TitleId = savedEntry.TitleId;
+            }
+
+            if (string.IsNullOrWhiteSpace(_game.Tag) && !string.IsNullOrWhiteSpace(savedEntry.Tag))
+            {
+                _game.Tag = savedEntry.Tag;
+            }
+
+            UpdateGameDetails();
+            bool hasGameIdentifiers =
+                !string.IsNullOrWhiteSpace(_game.TitleId) || !string.IsNullOrWhiteSpace(_game.Tag);
+            bool gameDetailsSaved = !hasGameIdentifiers
+                || App.Services.GetRequiredService<XemuLibraryPageViewModel>().SaveGameInfo(_game);
+
+            _selectedCatalogEntry =
+                _catalog.FindMatch(savedEntry.TitleId, savedEntry.Tag, _game.Name) ?? savedEntry;
+            DisplayCatalogEntry(_selectedCatalogEntry);
+            KeepCatalogInfoButton.IsVisible = true;
+            KeepCatalogInfoButton.Content = gameDetailsSaved ? "Saved" : "Retry Save";
+            KeepCatalogInfoButton.IsEnabled = !gameDetailsSaved;
+
+            if (!gameDetailsSaved)
+            {
+                CatalogSearchStatusText.Text =
+                    "Catalog match saved, but the updated Game Details could not be saved to the library.";
+            }
+            else if (!hasGameIdentifiers)
+            {
+                CatalogSearchStatusText.Text =
+                    "Catalog match saved, but it contains no Title ID or XDB tag to add to Game Details.";
+            }
+            else if (_developmentCatalogPath != null)
+            {
+                CatalogSearchStatusText.Text =
+                    "Saved to xboxd_final.json. Game Details updated and saved; future catalog builds will include this match.";
+            }
+            else
+            {
+                CatalogSearchStatusText.Text =
+                    "Saved this game record to your user catalog. Game Details updated and saved.";
+            }
+        }
+        catch (Exception ex) when (ex is IOException
+                                   or UnauthorizedAccessException
+                                   or System.Text.Json.JsonException
+                                   or InvalidDataException
+                                   or InvalidOperationException
+                                   or ArgumentException)
+        {
+            Logger.Error<XemuGameInfoPage>($"Could not save the selected catalog record for '{_game.Name}'.");
+            Logger.LogExceptionDetails<XemuGameInfoPage>(ex);
+            CatalogSearchStatusText.Text = $"Could not save this catalog record: {ex.Message}";
+            KeepCatalogInfoButton.IsEnabled = true;
+        }
+        finally
+        {
+            _isCatalogSaveInProgress = false;
+        }
+    }
+
+    private void UpdateCatalogDetails()
+    {
+        if (_catalog == null)
+        {
+            return;
+        }
+
+        XboxGameCatalogEntry? entry = _catalog.FindMatch(_game.TitleId, _game.Tag, _game.Name);
+        if (entry == null)
+        {
+            _selectedCatalogEntry = null;
+            KeepCatalogInfoButton.IsVisible = false;
+            CatalogDetailsPanel.IsVisible = false;
+            CatalogSummaryText.Text = string.Empty;
+            CatalogMetadataText.Text = string.Empty;
+            CatalogSearchStatusText.Text = "No exact catalog match. Search by game title or description.";
+            return;
+        }
+
+        _selectedCatalogEntry = null;
+        KeepCatalogInfoButton.IsVisible = false;
+        DisplayCatalogEntry(entry);
+        CatalogSearchStatusText.Text = "Matched game in the bundled local catalog.";
+    }
+
+    private void DisplayCatalogEntry(XboxGameCatalogEntry entry)
+    {
+        CatalogSummaryText.Text = entry.Summary ?? string.Empty;
+        CatalogSummaryText.IsVisible = !string.IsNullOrWhiteSpace(entry.Summary);
+        string[] fields = new string?[]
+            {
+                FormatCatalogField("Title ID", entry.TitleId),
+                FormatCatalogField("XDB Tag", entry.Tag),
+                FormatCatalogField("Game modes", entry.GameModes),
+                FormatCatalogField("Genres", entry.Genres),
+                FormatCatalogField("Themes", entry.Themes),
+                FormatCatalogField("Player perspectives", entry.PlayerPerspectives),
+                FormatCatalogField("Multiplayer", entry.MultiplayerModes),
+                FormatCatalogField("Companies", entry.InvolvedCompanies),
+                FormatCatalogField("Franchises", entry.Franchises),
+                FormatCatalogField("Age ratings", entry.AgeRatings),
+                FormatCatalogField("Collections", entry.Collections),
+                FormatCatalogField("Catalog slug", entry.Slug)
+            }
+            .Where(field => !string.IsNullOrWhiteSpace(field))
+            .Select(field => field!)
+            .ToArray();
+
+        CatalogMetadataText.Text = string.Join(Environment.NewLine, fields);
+        CatalogMetadataText.IsVisible = fields.Length > 0;
+        CatalogDetailsPanel.IsVisible = CatalogSummaryText.IsVisible || CatalogMetadataText.IsVisible;
+    }
+
+    private static string? FormatCatalogField(string label, string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        string formatted = value.Trim().Trim('"').Replace("\"\"", ", ", StringComparison.Ordinal);
+        return $"{label}: {formatted}";
     }
 
     private void SetFrontArtwork(string? path, bool refresh = false)

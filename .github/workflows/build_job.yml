@@ -5,10 +5,6 @@ on:
       release_type:
         type: string
         required: true
-      stable_version:
-        type: string
-        required: false
-        default: "v1.0.0"
     outputs:
       version_tag:
         value: ${{ jobs.build.outputs.version_tag }}
@@ -44,8 +40,6 @@ jobs:
       - name: Get build version
         id: get_version_info
         shell: pwsh
-        env:
-          STABLE_VERSION: ${{ inputs.stable_version }}
         run: |
           $currentDate = Get-Date -Format "yyyy-MM-dd"
           $sha = git log -1 --pretty=%H
@@ -53,11 +47,6 @@ jobs:
           $versionTag = "$currentDate-$shortSha"
           if ("${{ inputs.release_type }}" -eq "experimental") {
             $versionTag += "-exp"
-          } else {
-            $versionTag = $env:STABLE_VERSION
-            if ($versionTag -notmatch '^v\d+\.\d+\.\d+$') {
-              throw "Stable version must use vMAJOR.MINOR.PATCH format, such as v1.0.0."
-            }
           }
 
           "COMMIT_SHA_SHORT=$shortSha" >> $env:GITHUB_OUTPUT
@@ -114,41 +103,18 @@ jobs:
           Move-Item publish/portable/XemuXManager.exe publish/portable/xemu-x-manager.exe
           Move-Item publish/portable/XemuXManager.BigScreen.exe publish/portable/xemu-x-manager-bigscreen.exe
 
-      - name: Add license notices
+      - name: Add license
         shell: pwsh
         run: |
-          foreach ($directory in @("publish/desktop", "publish/portable")) {
-            Copy-Item LICENSE (Join-Path $directory "LICENSE")
-          }
-
-      - name: Publish compatibility launchers
-        shell: pwsh
-        run: |
-          dotnet publish -c Release -r win-x64 --self-contained true `
-            -p:PublishAot=true `
-            -o publish/compatibility `
-            source/XemuXManager.CompatibilityLauncher/XemuXManager.CompatibilityLauncher.csproj
-
-          $launcher = "publish/compatibility/XemuXManager.CompatibilityLauncher.exe"
-          Copy-Item $launcher publish/desktop/XeniaManager.exe
-          Copy-Item $launcher publish/desktop/XeniaManager.BigScreen.exe
-          Copy-Item $launcher publish/desktop/xemu-xenia-manager.exe
-          Copy-Item $launcher publish/desktop/xemu-xenia-manager-bigscreen.exe
-          Copy-Item $launcher publish/portable/XeniaManager.exe
-          Copy-Item $launcher publish/portable/XeniaManager.BigScreen.exe
-          Copy-Item $launcher publish/portable/xemu-xenia-manager.exe
-          Copy-Item $launcher publish/portable/xemu-xenia-manager-bigscreen.exe
+          Copy-Item LICENSE publish/desktop/LICENSE
+          Copy-Item LICENSE publish/portable/LICENSE
 
       - name: Verify release executables
         shell: pwsh
         run: |
           $expected = @(
             "xemu-x-manager.exe",
-            "xemu-x-manager-bigscreen.exe",
-            "XeniaManager.exe",
-            "XeniaManager.BigScreen.exe",
-            "xemu-xenia-manager.exe",
-            "xemu-xenia-manager-bigscreen.exe"
+            "xemu-x-manager-bigscreen.exe"
           )
           foreach ($directory in @("publish/desktop", "publish/portable")) {
             foreach ($name in $expected) {

@@ -81,6 +81,7 @@ def install_tool(pin: bool) -> None:
             TOOL_PACKAGE,
             "--version",
             TOOL_VERSION,
+            "--allow-downgrade",
         ]
     else:
         command = ["dotnet", "tool", "install", "--global", TOOL_PACKAGE]
@@ -111,8 +112,8 @@ def dotnet_sdk_msbuild() -> str | None:
 
     jb defaults to the VS BuildTools MSBuild, which cannot resolve
     Microsoft.NET.SDK.WorkloadAutoImportPropsLocator (.NET 10), so point
-    it at the SDK MSBuild that 'dotnet build' uses instead. Resolve the
-    version through dotnet so global.json SDK selection is respected.
+    it at the SDK MSBuild that 'dotnet build' uses instead. Respect
+    global.json rather than selecting the newest installed SDK.
     """
     selected = subprocess.run(
         ["dotnet", "--version"],

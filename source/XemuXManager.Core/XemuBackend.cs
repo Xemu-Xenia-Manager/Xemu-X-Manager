@@ -7,10 +7,11 @@ using System.Text;
 using System.Text.Json;
 using Tomlyn;
 using Tomlyn.Model;
+using XemuXManager.Logging;
 
 namespace XemuXManager.Xemu;
 
-public class XemuBackend : IEmulatorBackend
+public class XemuBackend : IEmulatorBackend, IDisposable
 {
     private const string GitHubApiUrl = "https://api.github.com/repos/xemu-project/xemu/releases/latest";
     private const string AssetName = "xemu-win-x86_64-release.zip";
@@ -206,9 +207,7 @@ public class XemuBackend : IEmulatorBackend
     {
         get
         {
-            return Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Xemu-Xenia-manager", "xemu");
+            return XemuAppDataPaths.InstallDirectory;
         }
     }
 
@@ -248,8 +247,18 @@ public class XemuBackend : IEmulatorBackend
 
     private readonly string _playtimePath;
     private readonly string[] _profilePaths;
+    private readonly object _libraryCacheLock = new object();
+    private readonly Dictionary<string, string[]> _libraryFileCache =
+        new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, FileSystemWatcher> _libraryWatchers =
+        new Dictionary<string, FileSystemWatcher>(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, long> _libraryChangeVersions =
+        new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
 
-    public XemuBackend() : this(InstallDir, GetProfilePaths(InstallDir), GetLegacyPlaytimePath())
+    public XemuBackend() : this(
+        XemuAppDataPaths.InstallDirectory,
+        GetProfilePaths(XemuAppDataPaths.InstallDirectory),
+        XemuAppDataPaths.PlaytimeFile)
     {
     }
 
@@ -274,11 +283,6 @@ public class XemuBackend : IEmulatorBackend
         _profilePaths = profilePaths;
         _playtimePath = playtimePath;
     }
-
-    private static string GetLegacyPlaytimePath()
-        => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Xemu-Xenia-manager", "playtime.json");
 
     private static string GetTestPlaytimePath(string installDir)
         => Path.Combine(Path.GetDirectoryName(installDir) ?? installDir, "playtime.json");
@@ -369,35 +373,139 @@ public class XemuBackend : IEmulatorBackend
     // --- Library scanning ---
     public async Task<List<GameEntry>> ScanLibraryAsync(string folder)
     {
-        List<GameEntry> games = new List<GameEntry>();
-        string[] extensions = new[]
-        {
-            ".iso", ".xiso"
-        };
-
         if (!Directory.Exists(folder))
         {
-            return games;
+            return new List<GameEntry>();
         }
 
-        foreach (string file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+        string normalizedFolder = Path.GetFullPath(folder);
+        string[]? files;
+        bool canCache;
+        long scanVersion;
+        lock (_libraryCacheLock)
         {
-            if (!extensions.Contains(Path.GetExtension(file).ToLower()))
+            canCache = EnsureLibraryWatcher(normalizedFolder);
+            scanVersion = _libraryChangeVersions.TryGetValue(normalizedFolder, out long version)
+                ? version
+                : 0;
+            _libraryFileCache.TryGetValue(normalizedFolder, out files);
+        }
+
+        if (files == null)
+        {
+            files = await Task.Run(() => Directory
+                .EnumerateFiles(normalizedFolder, "*", SearchOption.AllDirectories)
+                .Where(XemuLibraryState.IsSupportedGameImage)
+                .ToArray());
+
+            if (canCache)
             {
-                continue;
+                lock (_libraryCacheLock)
+                {
+                    if (_libraryChangeVersions.TryGetValue(normalizedFolder, out long currentVersion)
+                        && currentVersion == scanVersion)
+                    {
+                        _libraryFileCache[normalizedFolder] = files;
+                    }
+                }
+            }
+        }
+
+        return files.Select(file => new GameEntry
+        {
+            Id = Path.GetFileNameWithoutExtension(file),
+            Name = Path.GetFileNameWithoutExtension(file),
+            FilePath = file,
+            Emulator = "xemu"
+        }).ToList();
+    }
+
+    private bool EnsureLibraryWatcher(string folder)
+    {
+        if (_libraryWatchers.ContainsKey(folder))
+        {
+            return true;
+        }
+
+        FileSystemWatcher? watcher = null;
+        try
+        {
+            watcher = new FileSystemWatcher(folder)
+            {
+                IncludeSubdirectories = true,
+                NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName
+            };
+            watcher.Created += (_, _) => InvalidateLibraryCache(folder);
+            watcher.Deleted += (_, _) => InvalidateLibraryCache(folder);
+            watcher.Renamed += (_, _) => InvalidateLibraryCache(folder);
+            watcher.Error += (_, args) => OnLibraryWatcherError(folder, watcher, args.GetException());
+            watcher.EnableRaisingEvents = true;
+            if (!_libraryChangeVersions.ContainsKey(folder))
+            {
+                _libraryChangeVersions[folder] = 0;
             }
 
-            games.Add(new GameEntry
+            _libraryWatchers.Add(folder, watcher);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            watcher?.Dispose();
+            Logger.Warning<XemuBackend>(
+                $"Could not monitor Xemu library folder '{folder}'; its scan will not be cached.");
+            Logger.LogExceptionDetails<XemuBackend>(ex);
+            return false;
+        }
+    }
+
+    private void InvalidateLibraryCache(string folder)
+    {
+        lock (_libraryCacheLock)
+        {
+            _libraryFileCache.Remove(folder);
+            long version = _libraryChangeVersions.TryGetValue(folder, out long currentVersion)
+                ? currentVersion
+                : 0;
+            _libraryChangeVersions[folder] = version + 1;
+        }
+    }
+
+    private void OnLibraryWatcherError(string folder, FileSystemWatcher watcher, Exception exception)
+    {
+        lock (_libraryCacheLock)
+        {
+            _libraryFileCache.Remove(folder);
+            long version = _libraryChangeVersions.TryGetValue(folder, out long currentVersion)
+                ? currentVersion
+                : 0;
+            _libraryChangeVersions[folder] = version + 1;
+            if (_libraryWatchers.TryGetValue(folder, out FileSystemWatcher? currentWatcher)
+                && ReferenceEquals(currentWatcher, watcher))
             {
-                Id = Path.GetFileNameWithoutExtension(file),
-                Name = Path.GetFileNameWithoutExtension(file),
-                FilePath = file,
-                Emulator = "xemu"
-            });
+                _libraryWatchers.Remove(folder);
+            }
         }
 
-        await AttachPlaytimeAsync(games);
-        return games;
+        watcher.Dispose();
+        Logger.Warning<XemuBackend>($"Could not monitor changes to Xemu library folder '{folder}'.");
+        Logger.LogExceptionDetails<XemuBackend>(exception);
+    }
+
+    public void Dispose()
+    {
+        FileSystemWatcher[] watchers;
+        lock (_libraryCacheLock)
+        {
+            watchers = _libraryWatchers.Values.ToArray();
+            _libraryWatchers.Clear();
+            _libraryFileCache.Clear();
+            _libraryChangeVersions.Clear();
+        }
+
+        foreach (FileSystemWatcher watcher in watchers)
+        {
+            watcher.Dispose();
+        }
     }
 
     // --- Playtime tracking ---
