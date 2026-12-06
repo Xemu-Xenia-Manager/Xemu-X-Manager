@@ -14,8 +14,10 @@ Use only files you are legally entitled to use.
 3) Open Xemu Settings and expand System Files. Set paths for the Boot ROM, BIOS
    (flash ROM), and HDD image you intend to use. Use Browse to choose the files.
    The EEPROM defaults to the manager's Xemu install folder; you can select a
-   different existing EEPROM if needed. The manager can recover a missing or
-   invalid EEPROM from an existing Xemu copy or its bundled seed.
+   different existing EEPROM if needed. If the configured EEPROM does not exist,
+   Xemu creates it on first launch. The manager does not bundle an EEPROM seed;
+   during Xemu installation or recovery, it can reuse a valid EEPROM from an
+   existing per-user Xemu copy.
 4) Save Settings. The confirmation appears briefly. Check that the selected
    system-file paths point to real files before trying to launch a game.
 5) Add your game images as described in Section 2. The manager supports .iso

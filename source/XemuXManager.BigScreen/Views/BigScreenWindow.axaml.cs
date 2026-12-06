@@ -66,6 +66,7 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
         NavigationBar.IsVisible = false;
         PageHost.Content = _dashboardView;
         _dashboardView.RefreshDisplaySettings();
+        _ = _dashboardView.RefreshRecentGamesAsync();
         _dashboardView.FocusSelectedGame();
         UpdateControllerHints();
     }
@@ -709,6 +710,7 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
             if (previousPage is XemuDashboardView dashboard)
             {
                 dashboard.RefreshDisplaySettings();
+                _ = dashboard.RefreshRecentGamesAsync();
                 dashboard.FocusSelectedGame();
             }
             else if (previousPage is XemuLibraryView library)

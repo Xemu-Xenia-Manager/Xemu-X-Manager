@@ -187,9 +187,9 @@
                                 <Border Classes="dashboard-game-card"
                                         Classes.selected="{Binding IsSelected}"
                                         AttachedToVisualTree="OnBigScreenGameCardAttachedToVisualTree"
-                                        Width="130"
-                                        Height="190"
-                                        Margin="8,4"
+                                        Width="178"
+                                        Height="270"
+                                        Margin="6"
                                         Padding="8"
                                         CornerRadius="8"
                                         BorderThickness="2"
@@ -210,7 +210,7 @@
                                                     Value="{DynamicResource ControlFillColorDefaultBrush}" />
                                         </Style>
                                     </Border.Styles>
-                                    <Grid RowDefinitions="*,Auto,Auto">
+                                    <Grid RowDefinitions="*,Auto,Auto,Auto">
                                         <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
                                                 CornerRadius="5"
                                                 ClipToBounds="True">
@@ -232,6 +232,12 @@
                                                    Classes="text-secondary"
                                                    FontSize="11"
                                                    Opacity="0.8"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Row="3"
+                                                   Text="{Binding PlaytimeDisplay}"
+                                                   Classes="text-muted"
+                                                   FontSize="11"
+                                                   Opacity="0.75"
                                                    TextTrimming="CharacterEllipsis" />
                                     </Grid>
                                 </Border>

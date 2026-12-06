@@ -200,10 +200,12 @@ public partial class MainWindow : Window, IXemuNavigationHost
             _bigScreenProcess?.Dispose();
             _bigScreenProcess = null;
 
-            string? executablePath = FindBigScreenExecutable();
+            string? executablePath = FindBigScreenExecutable(AppContext.BaseDirectory);
             if (executablePath == null)
             {
-                ShowShellStatus("Big Screen app not found. Build the full solution first.", FAInfoBarSeverity.Warning);
+                ShowShellStatus(
+                    "Big Screen app not found beside the desktop app or in the solution build output.",
+                    FAInfoBarSeverity.Warning);
                 return;
             }
 
@@ -244,34 +246,70 @@ public partial class MainWindow : Window, IXemuNavigationHost
         ShellStatus.IsOpen = false;
     }
 
-    private static string? FindBigScreenExecutable()
+    internal static string? FindBigScreenExecutable(string baseDirectory)
     {
-        string executableName = OperatingSystem.IsWindows()
-            ? "XemuXManager.BigScreen.exe"
-            : "XemuXManager.BigScreen";
-        string besideDesktopApp = Path.Combine(AppContext.BaseDirectory, executableName);
-        if (File.Exists(besideDesktopApp))
+        string[] executableNames = OperatingSystem.IsWindows()
+            ? new[]
+            {
+                "xemu-x-manager-bigscreen.exe", "XemuXManager.BigScreen.exe"
+            }
+            : new[]
+            {
+                "xemu-x-manager-bigscreen", "XemuXManager.BigScreen"
+            };
+
+        foreach (string executableName in executableNames)
         {
-            return besideDesktopApp;
+            string besideDesktopApp = Path.Combine(baseDirectory, executableName);
+            if (File.Exists(besideDesktopApp))
+            {
+                return besideDesktopApp;
+            }
         }
 
-        DirectoryInfo outputDirectory = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        DirectoryInfo outputDirectory = new DirectoryInfo(
+            Path.GetFullPath(baseDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        string? runtimeIdentifier = null;
+        if (outputDirectory.Parent is DirectoryInfo frameworkDirectory
+            && frameworkDirectory.Name.StartsWith("net", StringComparison.OrdinalIgnoreCase)
+            && outputDirectory.Name.Contains('-'))
+        {
+            runtimeIdentifier = outputDirectory.Name;
+            outputDirectory = frameworkDirectory;
+        }
+
         string targetFramework = outputDirectory.Name;
         string configuration = outputDirectory.Parent?.Name ?? string.Empty;
 
         for (DirectoryInfo? directory = outputDirectory; directory != null; directory = directory.Parent)
         {
-            string candidate = Path.Combine(
+            string outputPath = Path.Combine(
                 directory.FullName,
                 "source",
                 "XemuXManager.BigScreen",
                 "bin",
                 configuration,
-                targetFramework,
-                executableName);
-            if (File.Exists(candidate))
+                targetFramework);
+
+            if (runtimeIdentifier != null)
             {
-                return candidate;
+                foreach (string executableName in executableNames)
+                {
+                    string runtimeCandidate = Path.Combine(outputPath, runtimeIdentifier, executableName);
+                    if (File.Exists(runtimeCandidate))
+                    {
+                        return runtimeCandidate;
+                    }
+                }
+            }
+
+            foreach (string executableName in executableNames)
+            {
+                string candidate = Path.Combine(outputPath, executableName);
+                if (File.Exists(candidate))
+                {
+                    return candidate;
+                }
             }
         }
 

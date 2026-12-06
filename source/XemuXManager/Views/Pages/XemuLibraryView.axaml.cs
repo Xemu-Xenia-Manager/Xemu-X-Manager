@@ -333,11 +333,7 @@ public partial class XemuLibraryView : UserControl
     }
 
     private static void ApplyGameCardZoom(Border card, double scale)
-    {
-        card.Width = 178 * scale;
-        card.Height = 270 * scale;
-        card.Margin = new Thickness(6 * scale);
-    }
+        => XemuGameCardLayout.Apply(card, scale);
 
     private void ScheduleGridZoom()
         => Dispatcher.UIThread.Post(ApplyGridZoom, DispatcherPriority.Loaded);

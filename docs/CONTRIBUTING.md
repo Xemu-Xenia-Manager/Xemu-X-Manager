@@ -43,7 +43,7 @@ Keep emulator and library behavior in the shared Xemu core rather than duplicati
 - Use the Xemu backend for global and per-game TOML operations. Global settings and per-game overrides are saved under `%LOCALAPPDATA%\Xemu-X-Manager\`.
 - Preserve existing configuration data and system-file path behavior when changing settings, defaults, or serialization. Avoid writing directly to Xemu TOML from UI code.
 - When changing Xemu settings or library behavior, verify it in both the desktop app and Big Screen, including per-game overrides and reset behavior.
-- Keep user-facing Xemu instructions current in [How To Use Xemu.txt](How%20To%20Use%20Xemu.txt).
+- Keep user-facing Xemu instructions current in [howtouse.txt](howtouse.txt).
 
 ---
 

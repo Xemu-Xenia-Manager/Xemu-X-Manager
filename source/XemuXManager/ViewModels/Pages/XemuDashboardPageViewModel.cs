@@ -10,6 +10,9 @@ public sealed class XemuDashboardPageViewModel
     private const int RecentGamesLimit = 8;
     private readonly XemuBackend _backend;
     private readonly XemuMetadata _metadata = new XemuMetadata();
+    private readonly List<GameEntry> _libraryGames = new List<GameEntry>();
+    private bool _hasLoadedLibrary;
+    private bool _metadataLoaded;
 
     public ObservableCollection<GameEntry> RecentGames { get; } = new ObservableCollection<GameEntry>();
 
@@ -23,7 +26,6 @@ public sealed class XemuDashboardPageViewModel
 
     public async Task LoadAsync()
     {
-        RecentGames.Clear();
         List<string> warnings = new List<string>();
         Directory.CreateDirectory(XemuAppDataPaths.RootDirectory);
 
@@ -40,8 +42,28 @@ public sealed class XemuDashboardPageViewModel
             .Select(group => group.First())
             .Where(game => !excludedPaths.Contains(XemuLibraryState.NormalizeGamePath(game.FilePath)))
             .ToList();
-        await _backend.AttachPlaytimeAsync(uniqueGames);
-        IReadOnlyList<GameEntry> recentGames = XemuLibraryState.GetRecentlyPlayed(uniqueGames, RecentGamesLimit);
+        _libraryGames.Clear();
+        _libraryGames.AddRange(uniqueGames);
+        await _backend.AttachPlaytimeAsync(_libraryGames);
+        await UpdateRecentGamesAsync(warnings);
+        _hasLoadedLibrary = true;
+    }
+
+    public async Task RefreshAsync()
+    {
+        if (!_hasLoadedLibrary)
+        {
+            await LoadAsync();
+            return;
+        }
+
+        await _backend.AttachPlaytimeAsync(_libraryGames);
+        await UpdateRecentGamesAsync(new List<string>());
+    }
+
+    private async Task UpdateRecentGamesAsync(List<string> warnings)
+    {
+        RecentGames.Clear();
 
         Dictionary<string, XemuLibraryPageViewModel.SavedGameInfo> savedGameInfo;
         try
@@ -57,7 +79,13 @@ public sealed class XemuDashboardPageViewModel
             warnings.Add("Saved game details could not be loaded.");
         }
 
-        await _metadata.LoadAsync();
+        if (!_metadataLoaded)
+        {
+            await _metadata.LoadAsync();
+            _metadataLoaded = true;
+        }
+
+        IReadOnlyList<GameEntry> recentGames = XemuLibraryState.GetRecentlyPlayed(_libraryGames, RecentGamesLimit);
         foreach (GameEntry game in recentGames)
         {
             game.Metadata = _metadata;

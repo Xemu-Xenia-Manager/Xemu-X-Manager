@@ -17,6 +17,7 @@ public partial class XemuDashboardView : UserControl
 {
     private readonly XemuBackend _backend;
     private readonly XemuDashboardPageViewModel _viewModel;
+    private readonly SemaphoreSlim _recentGamesLoadLock = new SemaphoreSlim(1, 1);
     private readonly bool _isBigScreen;
     private readonly XemuLibraryDisplaySettings? _displaySettings;
     private readonly Button[] _dashboardActionButtons;
@@ -54,7 +55,7 @@ public partial class XemuDashboardView : UserControl
         {
             LibraryActionButton, SettingsActionButton, QuitActionButton
         };
-        InitializationTask = LoadRecentGamesAsync();
+        InitializationTask = LoadRecentGamesAsync(false);
     }
 
     public Task InitializationTask { get; }
@@ -119,6 +120,8 @@ public partial class XemuDashboardView : UserControl
     }
 
     public void RefreshDisplaySettings() => ApplyBigScreenZoom();
+
+    public Task RefreshRecentGamesAsync() => LoadRecentGamesAsync(true);
 
     private void OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
@@ -215,39 +218,55 @@ public partial class XemuDashboardView : UserControl
         }
     }
 
-    private async Task LoadRecentGamesAsync()
+    private async Task LoadRecentGamesAsync(bool refreshCachedGames)
     {
-        SetStatusMessage("Loading recently played games...");
+        await _recentGamesLoadLock.WaitAsync();
         try
         {
-            if (_displaySettings != null)
+            SetStatusMessage("Loading recently played games...");
+            try
             {
-                await _displaySettings.LoadAsync();
-            }
+                if (_displaySettings != null)
+                {
+                    await _displaySettings.LoadAsync();
+                }
 
-            await _viewModel.LoadAsync();
-            SetStatusMessage(_viewModel.StatusMessage);
-            bool hasGames = _viewModel.RecentGames.Count > 0;
-            RecentGamesList.IsVisible = hasGames && !_isBigScreen;
-            BigScreenRecentGamesList.IsVisible = hasGames && _isBigScreen;
-            EmptyState.IsVisible = !hasGames && !_isBigScreen;
-            BigScreenEmptyState.IsVisible = !hasGames && _isBigScreen;
-            if (hasGames)
+                if (refreshCachedGames)
+                {
+                    await _viewModel.RefreshAsync();
+                }
+                else
+                {
+                    await _viewModel.LoadAsync();
+                }
+
+                SetStatusMessage(_viewModel.StatusMessage);
+                bool hasGames = _viewModel.RecentGames.Count > 0;
+                RecentGamesList.IsVisible = hasGames && !_isBigScreen;
+                BigScreenRecentGamesList.IsVisible = hasGames && _isBigScreen;
+                EmptyState.IsVisible = !hasGames && !_isBigScreen;
+                BigScreenEmptyState.IsVisible = !hasGames && _isBigScreen;
+                if (hasGames)
+                {
+                    ActiveRecentGamesList.SelectedIndex = 0;
+                    FocusSelectedGame();
+                }
+
+                ApplyBigScreenZoom();
+            }
+            catch (Exception ex)
             {
-                ActiveRecentGamesList.SelectedIndex = 0;
-                FocusSelectedGame();
+                Logger.Error<XemuDashboardView>("Could not load recently played Xemu games.");
+                Logger.LogExceptionDetails<XemuDashboardView>(ex);
+                SetStatusMessage("Could not load recently played games.");
+                EmptyStateMessage.Text = "Open the library to browse games or check your saved game folders.";
+                EmptyState.IsVisible = !_isBigScreen;
+                BigScreenEmptyState.IsVisible = _isBigScreen;
             }
-
-            ApplyBigScreenZoom();
         }
-        catch (Exception ex)
+        finally
         {
-            Logger.Error<XemuDashboardView>("Could not load recently played Xemu games.");
-            Logger.LogExceptionDetails<XemuDashboardView>(ex);
-            SetStatusMessage("Could not load recently played games.");
-            EmptyStateMessage.Text = "Open the library to browse games or check your saved game folders.";
-            EmptyState.IsVisible = !_isBigScreen;
-            BigScreenEmptyState.IsVisible = _isBigScreen;
+            _recentGamesLoadLock.Release();
         }
     }
 
@@ -294,7 +313,7 @@ public partial class XemuDashboardView : UserControl
         double zoom = _displaySettings.ZoomLevel;
         Dispatcher.UIThread.Post(() =>
         {
-            BigScreenRecentGamesList.Height = 190 * zoom + 20;
+            BigScreenRecentGamesList.Height = XemuGameCardLayout.GetBigScreenListHeight(zoom);
             foreach (Border card in BigScreenRecentGamesList.GetVisualDescendants()
                          .OfType<Border>()
                          .Where(border => border.Tag is GameEntry))
@@ -313,10 +332,7 @@ public partial class XemuDashboardView : UserControl
     }
 
     private static void ApplyBigScreenCardZoom(Border card, double zoom)
-    {
-        card.Width = 130 * zoom;
-        card.Height = 190 * zoom;
-    }
+        => XemuGameCardLayout.Apply(card, zoom);
 
     private async void OnRecentGameSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {

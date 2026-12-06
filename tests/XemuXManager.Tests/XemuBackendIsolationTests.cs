@@ -1,11 +1,28 @@
 using System.Text.Json;
+using Avalonia;
+using Avalonia.Controls;
 using NUnit.Framework;
 using XemuXManager.Xemu;
+using XemuXManager.Views.Pages;
 
 namespace XemuXManager.Tests;
 
 public class XemuBackendIsolationTests
 {
+    [Test]
+    public void BigScreenDashboardCardUsesLibraryCardSizeAtTheSameZoom()
+    {
+        const double zoom = 1.9;
+        Border card = new Border();
+
+        XemuGameCardLayout.Apply(card, zoom);
+
+        Assert.That(card.Width, Is.EqualTo(178 * zoom));
+        Assert.That(card.Height, Is.EqualTo(270 * zoom));
+        Assert.That(card.Margin, Is.EqualTo(new Thickness(6 * zoom)));
+        Assert.That(XemuGameCardLayout.GetBigScreenListHeight(zoom), Is.EqualTo(282 * zoom + 20));
+    }
+
     [Test]
     public async Task GlobalConfigUsesTheConfiguredStandaloneInstallDirectory()
     {
