@@ -7,6 +7,7 @@ using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using XemuXManager.BigScreen.Input;
 using XemuXManager.Services;
+using XemuXManager.Views.Dialogs;
 using XemuXManager.Views.Pages;
 using XemuXManager.Xemu;
 
@@ -28,6 +29,15 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
     private int _previousNavigationVertical;
     private DateTime _nextNavigationRepeatAt;
     private bool _isStarting = true;
+
+    private IGamepadNavigableDialog? ActiveGamepadDialog
+    {
+        get
+        {
+            return _gameDetailsOverlay?.ActiveGamepadDialog
+                   ?? (PageHost.Content as XemuLibraryView)?.ActiveGamepadDialog;
+        }
+    }
 
     public BigScreenWindow()
     {
@@ -249,6 +259,11 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
 
         if (pressed == 0 && horizontal == 0 && vertical == 0 && rightThumbDirection == 0)
         {
+            if (ActiveGamepadDialog is not null)
+            {
+                UpdateControllerHints();
+            }
+
             return;
         }
 
@@ -277,6 +292,26 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
                 _keyboardOverlay.Cancel();
             }
 
+            return;
+        }
+
+        if (ActiveGamepadDialog is IGamepadNavigableDialog dialog)
+        {
+            if (horizontal != 0 || vertical != 0)
+            {
+                dialog.MoveSelectionByDirection(horizontal, vertical);
+            }
+
+            if ((pressed & GamepadController.ButtonA) != 0)
+            {
+                dialog.ActivateSelected();
+            }
+            else if ((pressed & GamepadController.ButtonB) != 0)
+            {
+                dialog.Cancel();
+            }
+
+            UpdateControllerHints();
             return;
         }
 
@@ -595,6 +630,21 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
             return;
         }
 
+        if (focused is ListBox listBox && vertical != 0 && listBox.Items.Count > 0)
+        {
+            int nextSelectionIndex = listBox.SelectedIndex < 0
+                ? vertical > 0 ? 0 : listBox.Items.Count - 1
+                : listBox.SelectedIndex + vertical;
+            if (nextSelectionIndex < 0 || nextSelectionIndex >= listBox.Items.Count)
+            {
+                FocusAdjacentControl(controls, listBox, vertical);
+                return;
+            }
+
+            listBox.SelectedIndex = nextSelectionIndex;
+            return;
+        }
+
         int focusedIndex = Array.IndexOf(controls, focused);
         int nextIndex = focusedIndex < 0
             ? direction > 0 ? 0 : controls.Length - 1
@@ -636,6 +686,27 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
             case Expander expander:
                 expander.IsExpanded = !expander.IsExpanded;
                 break;
+            case ListBox listBox when listBox.Items.Count > 0:
+                if (listBox.SelectedIndex < 0)
+                {
+                    listBox.SelectedIndex = 0;
+                }
+                else
+                {
+                    FocusAdjacentControl(GetFocusablePageControls(), listBox, 1);
+                }
+
+                break;
+        }
+    }
+
+    private static void FocusAdjacentControl(Control[] controls, Control current, int direction)
+    {
+        int currentIndex = Array.IndexOf(controls, current);
+        int adjacentIndex = currentIndex + direction;
+        if (currentIndex >= 0 && adjacentIndex >= 0 && adjacentIndex < controls.Length)
+        {
+            controls[adjacentIndex].Focus();
         }
     }
 
@@ -766,6 +837,12 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
 
     private void UpdateControllerHints()
     {
+        if (ActiveGamepadDialog is IGamepadNavigableDialog dialog)
+        {
+            UpdateGamepadDialogControllerHints(dialog);
+            return;
+        }
+
         if (_gameDetailsOverlay is not null)
         {
             UpdateGameDetailsControllerHints();
@@ -839,6 +916,23 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
                     : page is XemuLibraryView
                         ? "Dashboard"
                         : "Back";
+    }
+
+    private void UpdateGamepadDialogControllerHints(IGamepadNavigableDialog dialog)
+    {
+        NavigationBar.IsVisible = false;
+        ControllerHintsBar.IsVisible = !_isStarting && _keyboardOverlay is null;
+        _dashboardView?.SetControllerHintsOverlayVisible(false);
+        ControllerDpadHint.IsVisible = true;
+        ControllerAHint.IsVisible = true;
+        ControllerXHint.IsVisible = false;
+        ControllerYHint.IsVisible = false;
+        ControllerBHint.IsVisible = true;
+        ControllerSelectHint.IsVisible = false;
+        ControllerStartHint.IsVisible = false;
+        ControllerDpadAction.Text = "Choose action";
+        ControllerAAction.Text = dialog.ActivateActionText;
+        ControllerBAction.Text = "Cancel";
     }
 
     private void UpdateGameDetailsControllerHints()

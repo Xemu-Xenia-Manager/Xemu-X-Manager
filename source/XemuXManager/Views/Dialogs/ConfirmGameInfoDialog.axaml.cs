@@ -3,8 +3,18 @@ using Avalonia.Interactivity;
 
 namespace XemuXManager.Views.Dialogs;
 
-public partial class ConfirmGameInfoDialog : Window
+public partial class ConfirmGameInfoDialog : Window, IGamepadNavigableDialog
 {
+    private bool _keepSelected;
+
+    public string ActivateActionText
+    {
+        get
+        {
+            return _keepSelected ? "Keep This Info" : "Cancel";
+        }
+    }
+
     public ConfirmGameInfoDialog()
     {
         InitializeComponent();
@@ -20,6 +30,30 @@ public partial class ConfirmGameInfoDialog : Window
         MatchTitleIdText.Text = $"Game ID: {titleId ?? "Not available"}";
         MatchTagText.Text = $"XDB Tag: {tag ?? "Not available"}";
         MatchCompatibilityText.Text = $"Compatibility: {compatibility ?? "Not available"}";
+    }
+
+    public void MoveSelectionByDirection(int horizontal, int vertical)
+    {
+        int direction = horizontal != 0 ? horizontal : vertical;
+        if (direction == 0)
+        {
+            return;
+        }
+
+        SetSelection(direction > 0);
+        (_keepSelected ? KeepButton : CancelButton).Focus();
+    }
+
+    public void ActivateSelected() => Close(_keepSelected);
+
+    public void Cancel() => Close(false);
+
+    private void SetSelection(bool keepSelected)
+    {
+        _keepSelected = keepSelected;
+        CancelButton.Classes.Remove("controller-selected");
+        KeepButton.Classes.Remove("controller-selected");
+        (_keepSelected ? KeepButton : CancelButton).Classes.Add("controller-selected");
     }
 
     private void OnCancelClick(object? sender, RoutedEventArgs e) => Close(false);

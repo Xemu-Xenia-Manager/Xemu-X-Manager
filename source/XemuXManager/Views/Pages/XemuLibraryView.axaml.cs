@@ -64,6 +64,8 @@ public partial class XemuLibraryView : UserControl
 
     public ObservableCollection<GameEntry> Games { get; } = new ObservableCollection<GameEntry>();
 
+    public IGamepadNavigableDialog? ActiveGamepadDialog { get; private set; }
+
     public XemuLibraryView()
         : this(false)
     {
@@ -1686,7 +1688,17 @@ public partial class XemuLibraryView : UserControl
         {
             GamePath = fullPath
         };
-        bool confirmed = await dialog.ShowDialog<bool>(owner);
+        ActiveGamepadDialog = dialog;
+        bool confirmed;
+        try
+        {
+            confirmed = await dialog.ShowDialog<bool>(owner);
+        }
+        finally
+        {
+            ActiveGamepadDialog = null;
+        }
+
         if (!confirmed)
         {
             return;

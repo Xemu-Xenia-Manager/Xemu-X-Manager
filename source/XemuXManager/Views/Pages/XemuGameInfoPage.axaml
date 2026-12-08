@@ -139,6 +139,7 @@
                             </Grid>
                             <ListBox x:Name="CatalogSearchResultsList"
                                      MaxHeight="180"
+                                     Focusable="True"
                                      IsVisible="False"
                                      SelectionChanged="OnCatalogSearchSelectionChanged">
                                 <ListBox.ItemTemplate>

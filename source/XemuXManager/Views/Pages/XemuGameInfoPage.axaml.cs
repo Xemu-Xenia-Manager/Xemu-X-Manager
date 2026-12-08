@@ -37,6 +37,8 @@ public partial class XemuGameInfoPage : UserControl
     private bool _backArtworkAttempted;
     private bool _focusRenameOnAttach;
 
+    public IGamepadNavigableDialog? ActiveGamepadDialog { get; private set; }
+
     public XemuGameInfoPage()
     {
         InitializeComponent();
@@ -145,7 +147,17 @@ public partial class XemuGameInfoPage : UserControl
             }
 
             ConfirmGameInfoDialog dialog = new ConfirmGameInfoDialog(name, titleId, tag, rating);
-            bool keepMatch = await dialog.ShowDialog<bool>(owner);
+            ActiveGamepadDialog = dialog;
+            bool keepMatch;
+            try
+            {
+                keepMatch = await dialog.ShowDialog<bool>(owner);
+            }
+            finally
+            {
+                ActiveGamepadDialog = null;
+            }
+
             if (!keepMatch)
             {
                 PageStatusText.Text = "Match not kept; game information was not changed.";

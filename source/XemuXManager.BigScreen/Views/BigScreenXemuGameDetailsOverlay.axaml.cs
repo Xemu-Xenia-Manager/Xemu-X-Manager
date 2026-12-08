@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using XemuXManager.Views.Dialogs;
 using XemuXManager.Views.Pages;
 using XemuXManager.Xemu;
 
@@ -34,6 +35,14 @@ public partial class BigScreenXemuGameDetailsOverlay : UserControl
         get
         {
             return _selectedTabIndex;
+        }
+    }
+
+    public IGamepadNavigableDialog? ActiveGamepadDialog
+    {
+        get
+        {
+            return _gameInfoPage?.ActiveGamepadDialog;
         }
     }
 

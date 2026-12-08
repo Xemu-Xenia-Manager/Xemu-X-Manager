@@ -38,10 +38,23 @@
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
                     Spacing="8">
-            <Button Content="Cancel"
+            <Button x:Name="CancelButton"
+                    Classes="controller-selected"
+                    Content="Cancel"
                     Click="OnCancelClick" />
-            <Button Content="Keep This Info"
+            <Button x:Name="KeepButton"
+                    Content="Keep This Info"
                     Click="OnKeepClick" />
         </StackPanel>
     </Grid>
+    <Window.Styles>
+        <Style Selector="Button.controller-selected">
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            <Setter Property="BorderThickness"
+                    Value="3" />
+            <Setter Property="FontWeight"
+                    Value="Bold" />
+        </Style>
+    </Window.Styles>
 </Window>
