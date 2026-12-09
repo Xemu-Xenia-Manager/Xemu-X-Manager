@@ -1,5 +1,8 @@
 # Xemu X Manager
 
+[![Latest Version](https://img.shields.io/github/v/release/Xemu-Xenia-Manager/Xemu-X-Manager?label=latest%20version)](https://github.com/Xemu-Xenia-Manager/Xemu-X-Manager/releases/latest)
+[![Total Downloads](https://img.shields.io/github/downloads/Xemu-Xenia-Manager/Xemu-X-Manager/total?label=downloads)](https://github.com/Xemu-Xenia-Manager/Xemu-X-Manager/releases)
+
 Xemu X Manager is a desktop and Big Screen application for managing an original Xbox game library and launching games with [Xemu](https://xemu.app/). It keeps its emulator files, settings, and library data separate from other manager installations.
 
 > Xemu X Manager is an independent project and is not affiliated with the official [Xemu project](https://xemu.app/).
@@ -111,7 +114,3 @@ Feature requests and bug reports can be submitted through the [project issue tra
 ## Credits
 
 Thanks to the [Xemu project](https://xemu.app/) and the authors of the libraries used by Xemu X Manager.
-
-## License
-
-This project is licensed under the [BSD-3-Clause License](LICENSE).
