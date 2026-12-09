@@ -102,6 +102,7 @@ The desktop app and Big Screen both open on the Dashboard, which lists up to eig
 | B or Escape | Return to the library |
 
 The grid-size control is available in Big Screen's global settings.
+For Complete instruction read the [How To Use](https://github.com/Xemu-Xenia-Manager/Xemu-X-Manager/blob/main/docs/howtouse.txt).
 
 ## Contributing
 
