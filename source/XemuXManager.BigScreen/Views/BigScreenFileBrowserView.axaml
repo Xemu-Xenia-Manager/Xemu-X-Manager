@@ -4,8 +4,8 @@
              x:Class="XemuXManager.BigScreen.Views.BigScreenFileBrowserView"
              x:DataType="vm:BigScreenFileBrowserViewModel">
     <Border Padding="26"
-            Background="#F0101410"
-            BorderBrush="#995CCB1F"
+            Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}"
+            BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
             BorderThickness="2"
             CornerRadius="14">
         <Grid RowDefinitions="Auto,Auto,*,Auto"
@@ -21,19 +21,27 @@
                                Opacity="0.8"
                                TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-                <TextBlock Grid.Column="1"
-                           Text="A: Open    B: Back"
-                           VerticalAlignment="Center"
-                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                           FontWeight="SemiBold" />
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="14"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="A: Open"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                               FontWeight="SemiBold"
+                               PointerPressed="OnOpenHintClick" />
+                    <TextBlock Text="B: Back"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                               FontWeight="SemiBold"
+                               PointerPressed="OnBackHintClick" />
+                </StackPanel>
             </Grid>
             <TextBlock Grid.Row="1"
                        Text="{Binding StatusMessage}"
-                       Foreground="#FFFFB4A9"
+                       Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                        IsVisible="{Binding HasStatusMessage}" />
             <Border Grid.Row="2"
-                    Background="#AA080B08"
-                    BorderBrush="#443F8F2B"
+                    Background="{DynamicResource ControlFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
                 <ListBox x:Name="EntriesList"
@@ -106,17 +114,17 @@
     <UserControl.Styles>
         <Style Selector="Border.browser-entry">
             <Setter Property="Background"
-                    Value="#33101410" />
+                    Value="{DynamicResource ControlFillColorSecondaryBrush}" />
             <Setter Property="BorderBrush"
-                    Value="#004F8F2B" />
+                    Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
             <Setter Property="BorderThickness"
                     Value="1" />
         </Style>
         <Style Selector="Border.browser-entry.selected">
             <Setter Property="Background"
-                    Value="#443F8F2B" />
+                    Value="{DynamicResource ControlFillColorSecondaryBrush}" />
             <Setter Property="BorderBrush"
-                    Value="#FF5CCB1F" />
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
             <Setter Property="BorderThickness"
                     Value="2" />
         </Style>
@@ -124,9 +132,9 @@
             <Setter Property="MinHeight"
                     Value="48" />
             <Setter Property="Background"
-                    Value="#CC111611" />
+                    Value="{DynamicResource ControlFillColorDefaultBrush}" />
             <Setter Property="BorderBrush"
-                    Value="#665CCB1F" />
+                    Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
         </Style>
     </UserControl.Styles>
 </UserControl>

@@ -1,50 +1,426 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="XemuXManager.Views.Pages.XemuAppearancePage">
-    <Grid Margin="28"
-          RowDefinitions="Auto,*"
-          RowSpacing="20">
-        <StackPanel Spacing="6">
-            <TextBlock Text="Appearance"
-                       FontSize="28"
-                       FontWeight="Bold" />
-            <TextBlock Text="Choose the visual theme used by Xemu X Manager."
-                       Opacity="0.75" />
-        </StackPanel>
-        <Border Grid.Row="1"
-                MaxWidth="680"
-                Padding="24"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Top"
-                BorderThickness="1"
-                CornerRadius="8">
-            <StackPanel Spacing="14">
-                <TextBlock Text="Theme"
-                           FontSize="18"
-                           FontWeight="SemiBold" />
-                <ComboBox x:Name="ThemeComboBox"
-                          MinWidth="260"
-                          HorizontalAlignment="Left"
-                          SelectionChanged="OnThemeSelectionChanged">
-                    <ComboBoxItem Content="System"
-                                  Tag="System" />
-                    <ComboBoxItem Content="Light (Xbox)"
-                                  Tag="Light" />
-                    <ComboBoxItem Content="Dark"
-                                  Tag="Dark" />
-                    <ComboBoxItem Content="AMOLED"
-                                  Tag="Amoled" />
-                    <ComboBoxItem Content="Steam"
-                                  Tag="Steam" />
-                    <ComboBoxItem Content="OGXBOX"
-                                  Tag="OGXBOX" />
-                </ComboBox>
-                <TextBlock Text="Your choice is saved separately from your Xemu settings and game library."
-                           TextWrapping="Wrap"
-                           Opacity="0.75" />
-                <TextBlock x:Name="StatusText"
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28"
+                    MaxWidth="900"
+                    HorizontalAlignment="Left"
+                    Spacing="20">
+            <StackPanel Spacing="6">
+                <TextBlock Text="System Settings"
+                           FontSize="28"
+                           FontWeight="Bold" />
+                <TextBlock Text="Configure startup behavior and preview the theme used by Xemu X Manager."
+                           Opacity="0.75"
                            TextWrapping="Wrap" />
             </StackPanel>
-        </Border>
-    </Grid>
+
+            <Border Padding="20"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <Grid ColumnDefinitions="*,Auto"
+                      RowDefinitions="Auto,Auto"
+                      ColumnSpacing="20"
+                      RowSpacing="6">
+                    <TextBlock Text="Start Big Screen on Startup"
+                               FontSize="18"
+                               FontWeight="SemiBold" />
+                    <ToggleSwitch x:Name="StartBigScreenOnStartupToggle"
+                                  Grid.Column="1"
+                                  Grid.RowSpan="2"
+                                  OnContent="On"
+                                  OffContent="Off"
+                                  VerticalAlignment="Center"
+                                  IsCheckedChanged="OnStartBigScreenOnStartupChanged" />
+                    <TextBlock Grid.Row="1"
+                               Text="Automatically open the controller-friendly Big Screen app when the desktop app starts."
+                               TextWrapping="Wrap"
+                               Opacity="0.75" />
+                </Grid>
+            </Border>
+
+            <Border Padding="20"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Theme"
+                               FontSize="18"
+                               FontWeight="SemiBold" />
+                    <ComboBox x:Name="ThemeComboBox"
+                              MinWidth="260"
+                              HorizontalAlignment="Left"
+                              SelectionChanged="OnThemeSelectionChanged">
+                        <ComboBoxItem Content="System"
+                                      Tag="System" />
+                        <ComboBoxItem Content="Light (Xbox)"
+                                      Tag="Light" />
+                        <ComboBoxItem Content="Dark"
+                                      Tag="Dark" />
+                        <ComboBoxItem Content="AMOLED"
+                                      Tag="Amoled" />
+                        <ComboBoxItem Content="Steam"
+                                      Tag="Steam" />
+                        <ComboBoxItem Content="OGXBOX"
+                                      Tag="OGXBOX" />
+                    </ComboBox>
+                    <TextBlock Text="Your choice is saved separately from your Xemu settings and game library."
+                               TextWrapping="Wrap"
+                               Opacity="0.75" />
+                    <TextBlock x:Name="StatusText"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Padding="20"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Big Screen Theme Preview"
+                               FontSize="22"
+                               FontWeight="Bold" />
+
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Virtual Keyboard"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                        <Border Padding="16"
+                                Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}"
+                                BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                                BorderThickness="2"
+                                CornerRadius="14">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Enter text"
+                                           FontSize="20"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" />
+                                <Border Padding="10,8"
+                                        Background="{DynamicResource ControlFillColorInputActiveBrush}"
+                                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="6">
+                                    <TextBlock Text="Xemu X Manager▏"
+                                               MinHeight="28"
+                                               FontSize="18"
+                                               FontFamily="Consolas"
+                                               TextAlignment="Center" />
+                                </Border>
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            Spacing="4">
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="`" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="1" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="2" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="3" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="4" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="5" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="6" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="7" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="8" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="9" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="0" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="-" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="=" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            Spacing="4">
+                                    <Button Classes="keyboard-preview-key selected"
+                                            Content="Q" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="W" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="E" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="R" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="T" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="Y" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="U" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="I" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="O" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="P" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="[" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="]" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="\" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            Spacing="4">
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="A" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="S" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="D" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="F" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="G" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="H" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="J" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="K" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="L" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content=";" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="'" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            Spacing="4">
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="Z" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="X" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="C" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="V" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="B" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="N" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="M" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="," />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="." />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="/" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            Spacing="4">
+                                    <Button Classes="keyboard-preview-key wide"
+                                            Content="SHIFT" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="TAB" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="◀" />
+                                    <Button Classes="keyboard-preview-key space"
+                                            Content="SPACE" />
+                                    <Button Classes="keyboard-preview-key"
+                                            Content="▶" />
+                                    <Button Classes="keyboard-preview-key wide"
+                                            Content="⌫" />
+                                    <Button Classes="keyboard-preview-key wide"
+                                            Content="CAPS" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            Spacing="14">
+                                    <TextBlock Text="A: Type"
+                                               Classes="text-accent" />
+                                    <TextBlock Text="Y: Delete"
+                                               Classes="text-accent" />
+                                    <TextBlock Text="X: Confirm"
+                                               Classes="text-accent" />
+                                    <TextBlock Text="B: Cancel"
+                                               Classes="text-accent" />
+                                    <TextBlock Text="START: Caps"
+                                               Classes="text-accent" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Controller Hints"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                        <WrapPanel Orientation="Horizontal">
+                            <Border Classes="controller-hint">
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="8">
+                                    <Border Classes="controller-button">
+                                        <TextBlock Text="D-PAD / L-STICK" />
+                                    </Border>
+                                    <TextBlock Text="Navigate"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="controller-hint">
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="8">
+                                    <Border Classes="controller-button circle">
+                                        <TextBlock Text="A" />
+                                    </Border>
+                                    <TextBlock Text="Select"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="controller-hint">
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="8">
+                                    <Border Classes="controller-button circle">
+                                        <TextBlock Text="X" />
+                                    </Border>
+                                    <TextBlock Text="Game Settings"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="controller-hint">
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="8">
+                                    <Border Classes="controller-button circle">
+                                        <TextBlock Text="Y" />
+                                    </Border>
+                                    <TextBlock Text="Game Info"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="controller-hint">
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="8">
+                                    <Border Classes="controller-button circle">
+                                        <TextBlock Text="B" />
+                                    </Border>
+                                    <TextBlock Text="Back"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="controller-hint">
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="8">
+                                    <Border Classes="controller-button">
+                                        <TextBlock Text="SELECT" />
+                                    </Border>
+                                    <TextBlock Text="Change View"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="controller-hint">
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="8">
+                                    <Border Classes="controller-button">
+                                        <TextBlock Text="START" />
+                                    </Border>
+                                    <TextBlock Text="Settings"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+    <UserControl.Styles>
+        <Style Selector="Button.keyboard-preview-key">
+            <Setter Property="Width"
+                    Value="40" />
+            <Setter Property="Height"
+                    Value="42" />
+            <Setter Property="Padding"
+                    Value="2" />
+            <Setter Property="Background"
+                    Value="{DynamicResource ControlFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+        </Style>
+        <Style Selector="Button.keyboard-preview-key.wide">
+            <Setter Property="Width"
+                    Value="72" />
+        </Style>
+        <Style Selector="Button.keyboard-preview-key.space">
+            <Setter Property="Width"
+                    Value="180" />
+        </Style>
+        <Style Selector="Button.keyboard-preview-key.selected">
+            <Setter Property="Background"
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            <Setter Property="BorderThickness"
+                    Value="2" />
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+        </Style>
+        <Style Selector="Border.controller-hint">
+            <Setter Property="Padding"
+                    Value="10,8" />
+            <Setter Property="Margin"
+                    Value="0,0,10,10" />
+            <Setter Property="Background"
+                    Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+            <Setter Property="CornerRadius"
+                    Value="8" />
+        </Style>
+        <Style Selector="Border.controller-button">
+            <Setter Property="Height"
+                    Value="30" />
+            <Setter Property="Padding"
+                    Value="8,3" />
+            <Setter Property="VerticalAlignment"
+                    Value="Center" />
+            <Setter Property="Background"
+                    Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+            <Setter Property="CornerRadius"
+                    Value="7" />
+        </Style>
+        <Style Selector="Border.controller-button TextBlock">
+            <Setter Property="FontSize"
+                    Value="11" />
+            <Setter Property="FontWeight"
+                    Value="Bold" />
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            <Setter Property="HorizontalAlignment"
+                    Value="Center" />
+            <Setter Property="VerticalAlignment"
+                    Value="Center" />
+        </Style>
+        <Style Selector="Border.controller-button.circle">
+            <Setter Property="Width"
+                    Value="30" />
+            <Setter Property="Height"
+                    Value="30" />
+            <Setter Property="Padding"
+                    Value="0" />
+            <Setter Property="CornerRadius"
+                    Value="15" />
+        </Style>
+    </UserControl.Styles>
 </UserControl>

@@ -1,0 +1,130 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="XemuXManager.BigScreen.Views.BigScreenSystemSettingsPage">
+    <Grid HorizontalAlignment="Stretch"
+          VerticalAlignment="Stretch"
+          Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
+        <StackPanel Width="820"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="18">
+            <TextBlock Text="System Settings"
+                       FontSize="34"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center" />
+            <Border x:Name="ZoomRow"
+                    Classes="system-setting selected"
+                    Width="760"
+                    HorizontalAlignment="Center"
+                    Padding="22,18"
+                    CornerRadius="10">
+                <Grid ColumnDefinitions="*,Auto"
+                      ColumnSpacing="20">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="UI Zoom / Scale"
+                                   FontSize="20"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="Adjust the Big Screen game-library scale."
+                                   Classes="text-secondary" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="14"
+                                VerticalAlignment="Center">
+                        <Slider x:Name="ZoomSlider"
+                                Width="280"
+                                Minimum="0.25"
+                                Maximum="3.0"
+                                Value="1"
+                                ValueChanged="OnZoomChanged" />
+                        <TextBlock x:Name="ZoomValueText"
+                                   MinWidth="55"
+                                   FontSize="18"
+                                   VerticalAlignment="Center"
+                                   Text="100%" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border x:Name="StartupRow"
+                    Classes="system-setting"
+                    Width="760"
+                    HorizontalAlignment="Center"
+                    Padding="22,18"
+                    CornerRadius="10">
+                <Grid ColumnDefinitions="*,Auto"
+                      ColumnSpacing="20">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Start Big Screen on Startup"
+                                   FontSize="20"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="Automatically open Big Screen when the desktop app starts."
+                                   Classes="text-secondary" />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="StartupToggle"
+                                  Grid.Column="1"
+                                  OnContent="On"
+                                  OffContent="Off"
+                                  IsCheckedChanged="OnStartupChanged"
+                                  VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+            <Border x:Name="ThemeRow"
+                    Classes="system-setting"
+                    Width="760"
+                    HorizontalAlignment="Center"
+                    Padding="22,18"
+                    CornerRadius="10">
+                <Grid ColumnDefinitions="*,Auto"
+                      ColumnSpacing="20">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Theme"
+                                   FontSize="20"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="Choose the shared Xemu X Manager appearance."
+                                   Classes="text-secondary" />
+                    </StackPanel>
+                    <ComboBox x:Name="ThemeComboBox"
+                              Grid.Column="1"
+                              Width="260"
+                              VerticalAlignment="Center"
+                              SelectionChanged="OnThemeSelectionChanged">
+                        <ComboBoxItem Content="System"
+                                      Tag="System" />
+                        <ComboBoxItem Content="Light (Xbox)"
+                                      Tag="Light" />
+                        <ComboBoxItem Content="Dark"
+                                      Tag="Dark" />
+                        <ComboBoxItem Content="AMOLED"
+                                      Tag="Amoled" />
+                        <ComboBoxItem Content="Steam"
+                                      Tag="Steam" />
+                        <ComboBoxItem Content="OGXBOX"
+                                      Tag="OGXBOX" />
+                    </ComboBox>
+                </Grid>
+            </Border>
+            <TextBlock x:Name="StatusText"
+                       MinHeight="24"
+                       Opacity="0.8"
+                       HorizontalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+    <UserControl.Styles>
+        <Style Selector="Border.system-setting">
+            <Setter Property="Background"
+                    Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness"
+                    Value="2" />
+        </Style>
+        <Style Selector="Border.system-setting.selected">
+            <Setter Property="Background"
+                    Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            <Setter Property="BorderThickness"
+                    Value="3" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

@@ -8,4 +8,14 @@ public partial class BigScreenStartupView : UserControl
     {
         InitializeComponent();
     }
+
+    public void ShowMissingFiles(IEnumerable<string> missingFiles)
+    {
+        string files = string.Join(", ", missingFiles);
+        StartupMessageText.Text = "Big Screen cannot start yet.";
+        MissingFilesText.Text = $"Add these to continue: {files}.";
+        MissingFilesText.IsVisible = true;
+        StartupProgressBar.IsVisible = false;
+        StartupExitHintText.IsVisible = true;
+    }
 }

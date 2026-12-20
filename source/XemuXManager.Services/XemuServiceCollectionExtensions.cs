@@ -11,7 +11,9 @@ public static class XemuServiceCollectionExtensions
             XemuAppDataPaths.InstallDirectory,
             XemuAppDataPaths.PlaytimeFile));
         services.AddSingleton<XemuLibraryDisplaySettings>();
+        services.AddSingleton<XemuSystemSettings>();
         services.AddSingleton<XemuThemeService>();
+        services.AddSingleton<XemuManagerUpdateService>();
         return services;
     }
 }

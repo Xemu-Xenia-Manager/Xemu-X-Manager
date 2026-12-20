@@ -70,10 +70,16 @@
             <Grid x:Name="SearchToolbar"
                   Grid.Row="0"
                   Height="40"
-                  ColumnDefinitions="*,Auto,190,Auto,Auto,Auto"
+                  ColumnDefinitions="250,*,Auto,190,Auto,Auto"
                   ColumnSpacing="8">
+                <ComboBox x:Name="FolderCombo"
+                          Grid.Column="0"
+                          Height="34"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Center"
+                          PlaceholderText="No game folders added" />
                 <TextBox x:Name="SearchBox"
-                         Grid.Column="0"
+                         Grid.Column="1"
                          Padding="12,0"
                          Height="34"
                          VerticalAlignment="Center"
@@ -83,14 +89,60 @@
                          PlaceholderText="Search Xemu games..."
                          TextChanged="OnSearchChanged" />
                 <Button x:Name="ViewToggleButton"
-                        Grid.Column="1"
-                        MinWidth="120"
+                        Grid.Column="2"
+                        Width="44"
                         Height="34"
                         VerticalAlignment="Center"
-                        Content="Grid View"
-                        Click="OnViewToggleClick" />
+                        Click="OnViewToggleClick"
+                        ToolTip.Tip="Grid View">
+                    <Grid Width="20"
+                          Height="20">
+                        <Grid x:Name="GridViewIcon"
+                              ColumnDefinitions="*,*"
+                              RowDefinitions="*,*"
+                              ColumnSpacing="3"
+                              RowSpacing="3">
+                            <Border Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                    CornerRadius="1" />
+                            <Border Grid.Column="1"
+                                    Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                    CornerRadius="1" />
+                            <Border Grid.Row="1"
+                                    Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                    CornerRadius="1" />
+                            <Border Grid.Row="1"
+                                    Grid.Column="1"
+                                    Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                    CornerRadius="1" />
+                        </Grid>
+                        <StackPanel x:Name="ListViewIcon"
+                                    Spacing="3"
+                                    VerticalAlignment="Center"
+                                    IsVisible="False">
+                            <Border Height="3"
+                                    Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                    CornerRadius="1" />
+                            <Border Height="3"
+                                    Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                    CornerRadius="1" />
+                            <Border Height="3"
+                                    Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                    CornerRadius="1" />
+                        </StackPanel>
+                        <Grid x:Name="CarouselViewIcon"
+                              ColumnDefinitions="*,*"
+                              ColumnSpacing="3"
+                              IsVisible="False">
+                            <Border Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                    CornerRadius="1" />
+                            <Border Grid.Column="1"
+                                    Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                    CornerRadius="1" />
+                        </Grid>
+                    </Grid>
+                </Button>
                 <ComboBox x:Name="SortCombo"
-                          Grid.Column="2"
+                          Grid.Column="3"
                           Height="34"
                           VerticalAlignment="Center"
                           PlaceholderText="Sort games"
@@ -116,7 +168,7 @@
                     <ComboBoxItem Content="Time Played (Least)"
                                   Tag="timePlayed_asc" />
                 </ComboBox>
-                <StackPanel Grid.Column="3"
+                <StackPanel Grid.Column="4"
                             Orientation="Horizontal"
                             VerticalAlignment="Center"
                             Height="34"
@@ -133,11 +185,6 @@
                             Value="1"
                             ValueChanged="OnZoomChanged" />
                 </StackPanel>
-                <Button Grid.Column="4"
-                        Content="Scan"
-                        Height="34"
-                        VerticalAlignment="Center"
-                        Click="OnScanClick" />
                 <Button Grid.Column="5"
                         Height="34"
                         Padding="10,4">
@@ -162,6 +209,25 @@
                                     <icons:SymbolIcon Symbol="FolderDismiss" />
                                 </MenuItem.Icon>
                             </MenuItem>
+                            <MenuItem Header="Scan"
+                                      Click="OnScanClick">
+                                <MenuItem.Icon>
+                                    <icons:SymbolIcon Symbol="Search" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem x:Name="InstallMenuItem"
+                                      Header="Install Xemu"
+                                      Click="OnInstallClick">
+                                <MenuItem.Icon>
+                                    <icons:SymbolIcon Symbol="ArrowDownload" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Check for Updates"
+                                      Click="OnUpdateClick">
+                                <MenuItem.Icon>
+                                    <icons:SymbolIcon Symbol="ArrowSync" />
+                                </MenuItem.Icon>
+                            </MenuItem>
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>
@@ -170,14 +236,6 @@
                         Grid.Row="1"
                         Orientation="Horizontal"
                         Spacing="8">
-                <ComboBox x:Name="FolderCombo"
-                          Width="250"
-                          PlaceholderText="No game folders added" />
-                <Button x:Name="InstallButton"
-                        Content="Install Xemu"
-                        Click="OnInstallClick" />
-                <Button Content="Check for Updates"
-                        Click="OnUpdateClick" />
                 <TextBlock x:Name="StatusText"
                            MaxWidth="280"
                            VerticalAlignment="Center"
@@ -222,9 +280,55 @@
                         <Button x:Name="BigScreenViewToggleButton"
                                 Grid.Column="3"
                                 VerticalAlignment="Center"
-                                MinWidth="150"
-                                Content="Grid View"
-                                Click="OnViewToggleClick" />
+                                Width="48"
+                                Click="OnViewToggleClick"
+                                ToolTip.Tip="Grid View">
+                            <Grid Width="20"
+                                  Height="20">
+                                <Grid x:Name="BigScreenGridViewIcon"
+                                      ColumnDefinitions="*,*"
+                                      RowDefinitions="*,*"
+                                      ColumnSpacing="3"
+                                      RowSpacing="3">
+                                    <Border Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                            CornerRadius="1" />
+                                    <Border Grid.Column="1"
+                                            Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                            CornerRadius="1" />
+                                    <Border Grid.Row="1"
+                                            Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                            CornerRadius="1" />
+                                    <Border Grid.Row="1"
+                                            Grid.Column="1"
+                                            Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                            CornerRadius="1" />
+                                </Grid>
+                                <StackPanel x:Name="BigScreenListViewIcon"
+                                            Spacing="3"
+                                            VerticalAlignment="Center"
+                                            IsVisible="False">
+                                    <Border Height="3"
+                                            Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                            CornerRadius="1" />
+                                    <Border Height="3"
+                                            Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                            CornerRadius="1" />
+                                    <Border Height="3"
+                                            Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                            CornerRadius="1" />
+                                </StackPanel>
+                                <Grid x:Name="BigScreenCarouselViewIcon"
+                                      ColumnDefinitions="*,*"
+                                      ColumnSpacing="3"
+                                      IsVisible="False">
+                                    <Border Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                            CornerRadius="1" />
+                                    <Border Grid.Column="1"
+                                            Background="{DynamicResource TextFillColorPrimaryBrush}"
+                                            CornerRadius="1" />
+                                </Grid>
+                            </Grid>
+                        </Button>
                     </Grid>
                 </Border>
                 <ScrollViewer x:Name="GameGridScroll"
@@ -564,11 +668,92 @@
                                FontWeight="SemiBold"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <TextBlock x:Name="FooterSummaryText"
-                               Text="0 Xbox Games"
-                               FontSize="11"
-                               VerticalAlignment="Center"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8"
+                                VerticalAlignment="Center">
+                        <StackPanel x:Name="FooterBrokenSummary"
+                                    Orientation="Horizontal"
+                                    Spacing="3"
+                                    IsVisible="False">
+                            <Ellipse Width="9"
+                                     Height="9"
+                                     Fill="#F44336"
+                                     VerticalAlignment="Center" />
+                            <TextBlock x:Name="FooterBrokenCount"
+                                       FontSize="11"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel x:Name="FooterIntroSummary"
+                                    Orientation="Horizontal"
+                                    Spacing="3"
+                                    IsVisible="False">
+                            <Ellipse Width="9"
+                                     Height="9"
+                                     Fill="#FF9800"
+                                     VerticalAlignment="Center" />
+                            <TextBlock x:Name="FooterIntroCount"
+                                       FontSize="11"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel x:Name="FooterStartsSummary"
+                                    Orientation="Horizontal"
+                                    Spacing="3"
+                                    IsVisible="False">
+                            <Ellipse Width="9"
+                                     Height="9"
+                                     Fill="#FFC107"
+                                     VerticalAlignment="Center" />
+                            <TextBlock x:Name="FooterStartsCount"
+                                       FontSize="11"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel x:Name="FooterPlayableSummary"
+                                    Orientation="Horizontal"
+                                    Spacing="3"
+                                    IsVisible="False">
+                            <Ellipse Width="9"
+                                     Height="9"
+                                     Fill="#4CAF50"
+                                     VerticalAlignment="Center" />
+                            <TextBlock x:Name="FooterPlayableCount"
+                                       FontSize="11"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel x:Name="FooterPerfectSummary"
+                                    Orientation="Horizontal"
+                                    Spacing="3"
+                                    IsVisible="False">
+                            <Ellipse Width="9"
+                                     Height="9"
+                                     Fill="#2196F3"
+                                     VerticalAlignment="Center" />
+                            <TextBlock x:Name="FooterPerfectCount"
+                                       FontSize="11"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel x:Name="FooterUnknownSummary"
+                                    Orientation="Horizontal"
+                                    Spacing="3"
+                                    IsVisible="False">
+                            <Ellipse Width="9"
+                                     Height="9"
+                                     Fill="#9E9E9E"
+                                     VerticalAlignment="Center" />
+                            <TextBlock x:Name="FooterUnknownCount"
+                                       FontSize="11"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="|"
+                                   x:Name="FooterSummaryDivider"
+                                   FontSize="11"
+                                   IsVisible="False"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="FooterSummaryText"
+                                   Text="0 Xbox Games"
+                                   FontSize="11"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
             <Border x:Name="DragOverlay"

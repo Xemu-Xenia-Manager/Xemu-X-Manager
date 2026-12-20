@@ -206,29 +206,41 @@ public partial class XemuLibraryView : UserControl
             GameGrid.ItemsPanel = CarouselItemsPanel;
             GameGridScroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
             GameGridScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
-            ViewToggleButton.Content = "Carousel View";
+            SetViewToggleIcon(false, false, true);
         }
         else if (_isGridView)
         {
             GameGrid.ItemsPanel = GridItemsPanel;
             GameGridScroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
             GameGridScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
-            ViewToggleButton.Content = "Grid View";
+            SetViewToggleIcon(true, false, false);
         }
         else
         {
             GameGridScroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
             GameGridScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
-            ViewToggleButton.Content = "List View";
+            SetViewToggleIcon(false, true, false);
         }
 
         if (_isBigScreen)
         {
             string currentView = _isCarouselView ? "Carousel" : _isGridView ? "Grid" : "List";
-            BigScreenViewToggleButton.Content = $"View: {currentView}";
+            ToolTip.SetTip(BigScreenViewToggleButton, $"View: {currentView}");
         }
 
         ScheduleGridZoom();
+    }
+
+    private void SetViewToggleIcon(bool grid, bool list, bool carousel)
+    {
+        string tooltip = grid ? "Grid View" : list ? "List View" : "Carousel View";
+        GridViewIcon.IsVisible = grid;
+        ListViewIcon.IsVisible = list;
+        CarouselViewIcon.IsVisible = carousel;
+        BigScreenGridViewIcon.IsVisible = grid;
+        BigScreenListViewIcon.IsVisible = list;
+        BigScreenCarouselViewIcon.IsVisible = carousel;
+        ToolTip.SetTip(ViewToggleButton, tooltip);
     }
 
     private void OnLibraryContextRequested(object? sender, ContextRequestedEventArgs e)
@@ -512,7 +524,7 @@ public partial class XemuLibraryView : UserControl
 
             UpdateFoldersText();
             bool installed = await _backend.IsInstalledAsync();
-            InstallButton.Content = installed ? "Reinstall Xemu" : "Install Xemu";
+            InstallMenuItem.IsVisible = !installed;
             await ScanLibraryAsync();
         }
         catch (Exception ex)
@@ -768,7 +780,7 @@ public partial class XemuLibraryView : UserControl
         {
             StatusText.Text = "Installing Xemu...";
             await _backend.InstallAsync();
-            InstallButton.Content = "Reinstall Xemu";
+            InstallMenuItem.IsVisible = false;
             StatusText.Text = $"Xemu {_backend.GetInstalledVersion()} installed.";
         }
         catch (Exception ex)
@@ -1068,6 +1080,7 @@ public partial class XemuLibraryView : UserControl
     {
         if (_allGames.Count == 0)
         {
+            SetFooterCompatibilitySummaries(new Dictionary<string, int>());
             FooterSummaryText.Text = "0 Xbox Games";
             BigScreenCompatibilitySummaryText.Text = FooterSummaryText.Text;
             return;
@@ -1076,42 +1089,57 @@ public partial class XemuLibraryView : UserControl
         Dictionary<string, int> counts = _allGames
             .GroupBy(game => GetCompatibilityCategory(game.CompatibilityStatus))
             .ToDictionary(group => group.Key, group => group.Count());
+        SetFooterCompatibilitySummaries(counts);
+        FooterSummaryText.Text = $"{_allGames.Count} Xbox Games";
+        BigScreenCompatibilitySummaryText.Text = BuildBigScreenCompatibilitySummary(counts);
+    }
+
+    private void SetFooterCompatibilitySummaries(IReadOnlyDictionary<string, int> counts)
+    {
+        SetFooterCompatibilitySummary("Broken", counts, FooterBrokenSummary, FooterBrokenCount);
+        SetFooterCompatibilitySummary("Intro", counts, FooterIntroSummary, FooterIntroCount);
+        SetFooterCompatibilitySummary("Starts", counts, FooterStartsSummary, FooterStartsCount);
+        SetFooterCompatibilitySummary("Playable", counts, FooterPlayableSummary, FooterPlayableCount);
+        SetFooterCompatibilitySummary("Perfect", counts, FooterPerfectSummary, FooterPerfectCount);
+        SetFooterCompatibilitySummary("Unknown", counts, FooterUnknownSummary, FooterUnknownCount);
+        FooterSummaryDivider.IsVisible = counts.Count > 0;
+    }
+
+    private static void SetFooterCompatibilitySummary(
+        string category,
+        IReadOnlyDictionary<string, int> counts,
+        StackPanel summary,
+        TextBlock countText)
+    {
+        bool hasCount = counts.TryGetValue(category, out int count);
+        summary.IsVisible = hasCount;
+        countText.Text = hasCount ? count.ToString() : string.Empty;
+    }
+
+    private string BuildBigScreenCompatibilitySummary(IReadOnlyDictionary<string, int> counts)
+    {
         List<string> parts = new List<string>();
-
-        if (counts.TryGetValue("Broken", out int broken))
-        {
-            parts.Add($"🔴 {broken}");
-        }
-
-        if (counts.TryGetValue("Intro", out int intro))
-        {
-            parts.Add($"🟠 {intro}");
-        }
-
-        if (counts.TryGetValue("Starts", out int starts))
-        {
-            parts.Add($"🟡 {starts}");
-        }
-
-        if (counts.TryGetValue("Playable", out int playable))
-        {
-            parts.Add($"🟢 {playable}");
-        }
-
-        if (counts.TryGetValue("Perfect", out int perfect))
-        {
-            parts.Add($"🔵 {perfect}");
-        }
-
-        if (counts.TryGetValue("Unknown", out int unknown))
-        {
-            parts.Add($"⚪ {unknown}");
-        }
-
-        FooterSummaryText.Text = parts.Count > 0
+        AddCompatibilityCount(parts, "🔴", "Broken", counts);
+        AddCompatibilityCount(parts, "🟠", "Intro", counts);
+        AddCompatibilityCount(parts, "🟡", "Starts", counts);
+        AddCompatibilityCount(parts, "🟢", "Playable", counts);
+        AddCompatibilityCount(parts, "🔵", "Perfect", counts);
+        AddCompatibilityCount(parts, "⚪", "Unknown", counts);
+        return parts.Count > 0
             ? $"{string.Join("  ", parts)}  |  {_allGames.Count} Xbox Games"
             : $"{_allGames.Count} Xbox Games";
-        BigScreenCompatibilitySummaryText.Text = FooterSummaryText.Text;
+    }
+
+    private static void AddCompatibilityCount(
+        ICollection<string> parts,
+        string marker,
+        string category,
+        IReadOnlyDictionary<string, int> counts)
+    {
+        if (counts.TryGetValue(category, out int count))
+        {
+            parts.Add($"{marker} {count}");
+        }
     }
 
     private async Task SetSelectedGameArtworkAsync(GameEntry? game)

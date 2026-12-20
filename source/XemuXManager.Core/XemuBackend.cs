@@ -1020,11 +1020,29 @@ public class XemuBackend : IEmulatorBackend, IDisposable
         return psi;
     }
 
-    public Task<SetupCheckResult> GetSetupStatusAsync()
-        => Task.FromResult(new SetupCheckResult
+    public async Task<SetupCheckResult> GetSetupStatusAsync()
+    {
+        Dictionary<string, object>? settings = await ReadGlobalConfigAsync();
+        List<SetupStep> steps = new List<SetupStep>
         {
-            Complete = File.Exists(GetExecutablePath())
-        });
+            CreateSetupStep("Xemu", GetExecutablePath(), File.Exists(GetExecutablePath())),
+            CreateSetupStep(
+                "Boot ROM",
+                GetConfigString(settings, "sys.files.bootrom_path")),
+            CreateSetupStep(
+                "BIOS",
+                GetConfigString(settings, "sys.files.flashrom_path")),
+            CreateSetupStep(
+                "HDD Image",
+                GetConfigString(settings, "sys.files.hdd_path"))
+        };
+
+        return new SetupCheckResult
+        {
+            Complete = steps.All(step => step.IsComplete),
+            Steps = steps
+        };
+    }
 
     // --- Private helpers ---
     private static async Task<(string url, string version)> GetLatestReleaseAsync()
@@ -1051,6 +1069,25 @@ public class XemuBackend : IEmulatorBackend, IDisposable
 
         throw new Exception($"Asset '{AssetName}' not found in latest release");
     }
+
+    private static SetupStep CreateSetupStep(
+        string name,
+        string? path,
+        bool? isComplete = null)
+        => new SetupStep
+        {
+            Name = name,
+            Path = path,
+            IsComplete = isComplete ?? (!string.IsNullOrWhiteSpace(path) && File.Exists(path)),
+            Hint = $"Add the {name} file to continue."
+        };
+
+    private static string? GetConfigString(
+        IReadOnlyDictionary<string, object>? settings,
+        string key)
+        => settings?.TryGetValue(key, out object? value) == true
+            ? value.ToString()
+            : null;
 
     private async Task DownloadAndExtractAsync(string downloadUrl, string version)
     {

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 
 namespace XemuXManager.BigScreen.Views;
@@ -358,6 +359,21 @@ public partial class GamepadKeyboardOverlay : UserControl, INotifyPropertyChange
             Activate(key);
         }
     }
+
+    private void OnTypeHintClick(object? sender, PointerPressedEventArgs e)
+        => ActivateSelectedKey();
+
+    private void OnDeleteHintClick(object? sender, PointerPressedEventArgs e)
+        => DeletePreviousCharacter();
+
+    private void OnConfirmHintClick(object? sender, PointerPressedEventArgs e)
+        => Confirm();
+
+    private void OnCancelHintClick(object? sender, PointerPressedEventArgs e)
+        => Cancel();
+
+    private void OnCapsHintClick(object? sender, PointerPressedEventArgs e)
+        => ToggleCapsLock();
 
     private void Complete(bool accepted)
         => Finished?.Invoke(_target, accepted);

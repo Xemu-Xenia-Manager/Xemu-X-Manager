@@ -24,6 +24,7 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
     private XemuDashboardView? _dashboardView;
     private BigScreenXemuGameDetailsOverlay? _gameDetailsOverlay;
     private GamepadKeyboardOverlay? _keyboardOverlay;
+    private BigScreenStartupView? _startupView;
     private ushort _previousButtons;
     private int _previousNavigationHorizontal;
     private int _previousNavigationVertical;
@@ -62,7 +63,8 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
 
         _dashboardView = CreateDashboardView();
         PageHost.Content = _dashboardView;
-        StartupOverlay.Content = new BigScreenStartupView();
+        _startupView = new BigScreenStartupView();
+        StartupOverlay.Content = _startupView;
         StartupOverlay.IsVisible = true;
         UpdateControllerHints();
     }
@@ -120,14 +122,33 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
     {
         DismissKeyboard();
         CloseGameDetailsOverlay();
-        if (PageHost.Content is BigScreenSettingsPage)
+        if (PageHost.Content is BigScreenSettingsMenuPage)
         {
             return;
         }
 
         _returnPage = PageHost.Content as Control;
         NavigationBar.IsVisible = true;
-        BigScreenSettingsPage settingsPage = new BigScreenSettingsPage();
+        BigScreenSettingsMenuPage menuPage = new BigScreenSettingsMenuPage();
+        menuPage.SystemSettingsRequested += ShowSystemSettings;
+        menuPage.XemuGlobalSettingsRequested += ShowXemuGlobalSettings;
+        PageHost.Content = menuPage;
+        UpdateControllerHints();
+    }
+
+    private void ShowSystemSettings()
+    {
+        BigScreenSettingsMenuPage? menuPage = PageHost.Content as BigScreenSettingsMenuPage;
+        _returnPage = menuPage ?? PageHost.Content as Control;
+        PageHost.Content = new BigScreenSystemSettingsPage();
+        UpdateControllerHints();
+    }
+
+    private void ShowXemuGlobalSettings()
+    {
+        BigScreenSettingsMenuPage? menuPage = PageHost.Content as BigScreenSettingsMenuPage;
+        _returnPage = menuPage ?? PageHost.Content as Control;
+        BigScreenSettingsPage settingsPage = new BigScreenSettingsPage(null, true);
         settingsPage.TextInputRequested += OpenGamepadKeyboard;
         PageHost.Content = settingsPage;
         Dispatcher.UIThread.Post(() =>
@@ -189,7 +210,18 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
         UpdateControllerHints();
     }
 
-    private void OnWindowOpened(object? sender, EventArgs e) => _startupOverlayTimer.Start();
+    private async void OnWindowOpened(object? sender, EventArgs e)
+    {
+        SetupCheckResult setup = await _backend.GetSetupStatusAsync();
+        if (!setup.Complete)
+        {
+            _startupView?.ShowMissingFiles(
+                setup.Steps.Where(step => !step.IsComplete).Select(step => step.Name));
+            return;
+        }
+
+        _startupOverlayTimer.Start();
+    }
 
     private void OnStartupOverlayTimerTick(object? sender, EventArgs e)
     {
@@ -317,6 +349,11 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
 
         if (_isStarting)
         {
+            if ((pressed & GamepadController.ButtonB) != 0)
+            {
+                Close();
+            }
+
             return;
         }
 
@@ -402,6 +439,8 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
         XemuDashboardView? dashboard = PageHost.Content as XemuDashboardView;
         XemuGameInfoPage? gameInfo = PageHost.Content as XemuGameInfoPage;
         BigScreenSettingsPage? settingsPage = PageHost.Content as BigScreenSettingsPage;
+        BigScreenSystemSettingsPage? systemSettingsPage = PageHost.Content as BigScreenSystemSettingsPage;
+        BigScreenSettingsMenuPage? settingsMenuPage = PageHost.Content as BigScreenSettingsMenuPage;
         XemuPerGameSettingsPage? perGameSettingsPage = PageHost.Content as XemuPerGameSettingsPage;
         if (library != null)
         {
@@ -426,6 +465,17 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
             {
                 settingsPage.MoveSelectionByDirection(horizontal, vertical);
             }
+        }
+        else if (systemSettingsPage != null)
+        {
+            if (horizontal != 0 || vertical != 0)
+            {
+                systemSettingsPage.MoveSelectionByDirection(horizontal, vertical);
+            }
+        }
+        else if (settingsMenuPage != null && vertical != 0)
+        {
+            settingsMenuPage.MoveSelection(vertical);
         }
         else if (gameInfo is not null)
         {
@@ -485,6 +535,14 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
             else if (settingsPage is not null)
             {
                 settingsPage.ActivateSelected();
+            }
+            else if (systemSettingsPage is not null)
+            {
+                systemSettingsPage.ActivateSelected();
+            }
+            else if (settingsMenuPage is not null)
+            {
+                settingsMenuPage.ActivateSelected();
             }
             else
             {
@@ -552,6 +610,12 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
 
         if ((pressed & GamepadController.ButtonB) != 0)
         {
+            if (systemSettingsPage?.HandleBack() == true)
+            {
+                UpdateControllerHints();
+                return;
+            }
+
             if (settingsPage is not null && settingsPage.HandleBack())
             {
                 UpdateControllerHints();
@@ -722,6 +786,11 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
             _keyboardOverlay.Cancel();
             e.Handled = true;
         }
+        else if (e.Key == Key.Escape && _isStarting)
+        {
+            Close();
+            e.Handled = true;
+        }
         else if (e.Key == Key.Escape)
         {
             ReturnFromCurrentPage();
@@ -766,6 +835,279 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
     }
 
     private void OnExitClick(object? sender, RoutedEventArgs e) => Close();
+
+    private void OnControllerDpadHintClick(object? sender, PointerPressedEventArgs e)
+        => HandleHintNavigation();
+
+    private void OnControllerAHintClick(object? sender, PointerPressedEventArgs e)
+        => HandleHintButton(GamepadController.ButtonA);
+
+    private void OnControllerXHintClick(object? sender, PointerPressedEventArgs e)
+        => HandleHintButton(GamepadController.ButtonX);
+
+    private void OnControllerYHintClick(object? sender, PointerPressedEventArgs e)
+        => HandleHintButton(GamepadController.ButtonY);
+
+    private void OnControllerBHintClick(object? sender, PointerPressedEventArgs e)
+        => HandleHintButton(GamepadController.ButtonB);
+
+    private void OnControllerSelectHintClick(object? sender, PointerPressedEventArgs e)
+        => HandleHintButton(GamepadController.ButtonSelect);
+
+    private void OnControllerStartHintClick(object? sender, PointerPressedEventArgs e)
+        => HandleHintButton(GamepadController.ButtonStart);
+
+    private void HandleHintNavigation()
+    {
+        if (_keyboardOverlay is not null)
+        {
+            _keyboardOverlay.MoveSelectionByDirection(0, 1);
+        }
+        else if (ActiveGamepadDialog is IGamepadNavigableDialog dialog)
+        {
+            dialog.MoveSelectionByDirection(0, 1);
+        }
+        else if (_gameDetailsOverlay is not null)
+        {
+            if (_gameDetailsOverlay.IsTabSelecting)
+            {
+                _gameDetailsOverlay.MoveTabSelectionByDirection(0, 1);
+            }
+            else if (_gameDetailsOverlay.IsPerGameSettingsTabActive)
+            {
+                _gameDetailsOverlay.MovePerGameSettingsSelection(0, 1);
+            }
+            else
+            {
+                MoveFocusWithinPage(0, 1);
+            }
+        }
+        else if (PageHost.Content is XemuLibraryView library)
+        {
+            library.MoveSelectionByDirection(0, 1);
+        }
+        else if (PageHost.Content is XemuDashboardView dashboard)
+        {
+            dashboard.MoveSelectionByDirection(0, 1);
+        }
+        else if (PageHost.Content is BigScreenSettingsPage settingsPage)
+        {
+            settingsPage.MoveSelectionByDirection(0, 1);
+        }
+        else if (PageHost.Content is BigScreenSystemSettingsPage systemSettingsPage)
+        {
+            systemSettingsPage.MoveSelectionByDirection(0, 1);
+        }
+        else if (PageHost.Content is BigScreenSettingsMenuPage settingsMenuPage)
+        {
+            settingsMenuPage.MoveSelection(1);
+        }
+        else
+        {
+            MoveFocusWithinPage(0, 1);
+        }
+
+        UpdateControllerHints();
+    }
+
+    private void HandleHintButton(ushort button)
+    {
+        if (_keyboardOverlay is not null)
+        {
+            if (button == GamepadController.ButtonA)
+            {
+                _keyboardOverlay.ActivateSelectedKey();
+            }
+            else if (button == GamepadController.ButtonY)
+            {
+                _keyboardOverlay.DeletePreviousCharacter();
+            }
+            else if (button == GamepadController.ButtonX)
+            {
+                _keyboardOverlay.Confirm();
+            }
+            else if (button == GamepadController.ButtonStart)
+            {
+                _keyboardOverlay.ToggleCapsLock();
+            }
+            else if (button == GamepadController.ButtonB)
+            {
+                _keyboardOverlay.Cancel();
+            }
+
+            return;
+        }
+
+        if (ActiveGamepadDialog is IGamepadNavigableDialog dialog)
+        {
+            if (button == GamepadController.ButtonA)
+            {
+                dialog.ActivateSelected();
+            }
+            else if (button == GamepadController.ButtonB)
+            {
+                dialog.Cancel();
+            }
+
+            UpdateControllerHints();
+            return;
+        }
+
+        if (_isStarting)
+        {
+            if (button == GamepadController.ButtonB)
+            {
+                Close();
+            }
+
+            return;
+        }
+
+        if (_gameDetailsOverlay is not null)
+        {
+            if (button == GamepadController.ButtonA)
+            {
+                if (_gameDetailsOverlay.IsTabSelecting)
+                {
+                    _gameDetailsOverlay.ActivateSelectedTab();
+                }
+                else if (_gameDetailsOverlay.IsPerGameSettingsTabActive)
+                {
+                    _gameDetailsOverlay.ActivatePerGameSettingsSelection();
+                }
+                else
+                {
+                    ActivateFocusedControl();
+                }
+            }
+            else if (button == GamepadController.ButtonX)
+            {
+                _ = _gameDetailsOverlay.HandleXAsync();
+            }
+            else if (button == GamepadController.ButtonY)
+            {
+                _ = _gameDetailsOverlay.HandleYAsync();
+            }
+            else if (button == GamepadController.ButtonB)
+            {
+                if (!_gameDetailsOverlay.IsPerGameSettingsTabActive
+                    || !_gameDetailsOverlay.HandlePerGameSettingsBack())
+                {
+                    _gameDetailsOverlay.HandleBack();
+                }
+            }
+            else if (button == GamepadController.ButtonStart)
+            {
+                ShowSettings();
+            }
+
+            UpdateControllerHints();
+            return;
+        }
+
+        XemuLibraryView? library = PageHost.Content as XemuLibraryView;
+        XemuDashboardView? dashboard = PageHost.Content as XemuDashboardView;
+        XemuGameInfoPage? gameInfo = PageHost.Content as XemuGameInfoPage;
+        BigScreenSettingsPage? settingsPage = PageHost.Content as BigScreenSettingsPage;
+        BigScreenSystemSettingsPage? systemSettingsPage = PageHost.Content as BigScreenSystemSettingsPage;
+        BigScreenSettingsMenuPage? settingsMenuPage = PageHost.Content as BigScreenSettingsMenuPage;
+
+        if (button == GamepadController.ButtonA)
+        {
+            if (library is not null)
+            {
+                if (library.IsGameSelectionFocused)
+                {
+                    _ = library.LaunchCurrentGameAsync();
+                }
+                else
+                {
+                    ActivateFocusedControl();
+                }
+            }
+            else if (dashboard is not null)
+            {
+                _ = dashboard.ActivateCurrentSelectionAsync();
+            }
+            else if (settingsPage is not null)
+            {
+                settingsPage.ActivateSelected();
+            }
+            else if (systemSettingsPage is not null)
+            {
+                systemSettingsPage.ActivateSelected();
+            }
+            else if (settingsMenuPage is not null)
+            {
+                settingsMenuPage.ActivateSelected();
+            }
+            else
+            {
+                ActivateFocusedControl();
+            }
+        }
+        else if (button == GamepadController.ButtonX)
+        {
+            if (library is not null)
+            {
+                library.CycleBigScreenSort();
+            }
+            else if (settingsPage is not null)
+            {
+                _ = settingsPage.SaveXemuSettingsAsync();
+            }
+            else
+            {
+                dashboard?.OpenCurrentGameSettings();
+                gameInfo?.OpenCurrentGameSettings();
+            }
+        }
+        else if (button == GamepadController.ButtonY)
+        {
+            if (library?.CurrentGame is GameEntry selectedGame)
+            {
+                ShowGameInfo(selectedGame);
+            }
+            else if (settingsPage is not null)
+            {
+                _ = settingsPage.RestoreXemuDefaultsAsync();
+            }
+            else if (gameInfo is not null)
+            {
+                gameInfo.OpenGameFolder();
+            }
+            else
+            {
+                dashboard?.OpenCurrentGameInfo();
+            }
+        }
+        else if (button == GamepadController.ButtonSelect && library is not null)
+        {
+            _ = library.ToggleBigScreenViewAsync();
+        }
+        else if (button == GamepadController.ButtonStart)
+        {
+            ShowSettings();
+        }
+        else if (button == GamepadController.ButtonB)
+        {
+            if (systemSettingsPage is not null && systemSettingsPage.HandleBack())
+            {
+                UpdateControllerHints();
+                return;
+            }
+
+            if (settingsPage is not null && settingsPage.HandleBack())
+            {
+                UpdateControllerHints();
+                return;
+            }
+
+            ReturnFromCurrentPage();
+        }
+
+        UpdateControllerHints();
+    }
 
     private void ReturnFromCurrentPage()
     {
@@ -852,6 +1194,8 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
         Control? page = PageHost.Content as Control;
         bool isDashboard = page is XemuDashboardView;
         BigScreenSettingsPage? settingsPage = page as BigScreenSettingsPage;
+        BigScreenSystemSettingsPage? systemSettingsPage = page as BigScreenSystemSettingsPage;
+        BigScreenSettingsMenuPage? settingsMenuPage = page as BigScreenSettingsMenuPage;
         bool isFileBrowserOpen = settingsPage?.IsFileBrowserOpen == true;
         bool isSettingsEditorOpen = settingsPage?.IsEditing == true;
 
@@ -864,16 +1208,21 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
         ControllerYHint.IsVisible = supportsGameActions && !isFileBrowserOpen;
         ControllerSelectHint.IsVisible = page is XemuLibraryView;
         ControllerBHint.IsVisible = !isDashboard;
-        ControllerStartHint.IsVisible = page is not BigScreenSettingsPage && !isFileBrowserOpen;
+        ControllerStartHint.IsVisible = page is not BigScreenSettingsPage
+                                        && page is not BigScreenSystemSettingsPage
+                                        && page is not BigScreenSettingsMenuPage
+                                        && !isFileBrowserOpen;
         ControllerDpadAction.Text = isFileBrowserOpen
             ? "Browse"
-            : settingsPage?.IsThemeSelected == true
-                ? "Change theme"
-                : settingsPage?.IsZoomSelected == true
-                    ? "Adjust UI zoom"
-                    : isSettingsEditorOpen
-                        ? "Change option"
-                        : "Navigate";
+            : systemSettingsPage?.SelectedIndex == 0
+                ? "Adjust zoom"
+                : settingsPage?.IsThemeSelected == true
+                    ? "Change theme"
+                    : settingsPage?.IsZoomSelected == true
+                        ? "Adjust UI zoom"
+                        : isSettingsEditorOpen
+                            ? "Change option"
+                            : "Navigate";
 
         ControllerAAction.Text = page switch
         {
@@ -888,6 +1237,13 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
             BigScreenSettingsPage when settingsPage?.IsPathSelected == true => "Browse",
             BigScreenSettingsPage when settingsPage?.IsTextSelected == true => "Edit Text",
             BigScreenSettingsPage => "Activate / Toggle",
+            BigScreenSystemSettingsPage => systemSettingsPage!.SelectedIndex switch
+            {
+                0 => "Zoom +5%",
+                1 => "Toggle Startup",
+                _ => systemSettingsPage.IsThemeDropdownOpen ? "Close theme list" : "Open theme list"
+            },
+            BigScreenSettingsMenuPage => "Open Settings",
             _ => "Select / Toggle"
         };
         ControllerXAction.Text = page switch
@@ -909,13 +1265,15 @@ public partial class BigScreenWindow : Window, IXemuNavigationHost
         ControllerSelectAction.Text = "Change View";
         ControllerBAction.Text = isFileBrowserOpen
             ? "Back / Cancel"
-            : settingsPage?.IsThemeSelected == true
-                ? settingsPage.IsThemeDropdownOpen ? "Close theme list" : "Back to settings"
-                : isSettingsEditorOpen
-                    ? "Cancel"
-                    : page is XemuLibraryView
-                        ? "Dashboard"
-                        : "Back";
+            : systemSettingsPage?.IsThemeDropdownOpen == true
+                ? "Close theme list"
+                : settingsPage?.IsThemeSelected == true
+                    ? settingsPage.IsThemeDropdownOpen ? "Close theme list" : "Back to settings"
+                    : isSettingsEditorOpen
+                        ? "Cancel"
+                        : page is XemuLibraryView
+                            ? "Dashboard"
+                            : "Back";
     }
 
     private void UpdateGamepadDialogControllerHints(IGamepadNavigableDialog dialog)

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using XemuXManager.BigScreen.ViewModels;
 
@@ -37,6 +38,22 @@ public partial class BigScreenFileBrowserView : UserControl
     }
 
     private void OnCancelClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is BigScreenFileBrowserViewModel viewModel)
+        {
+            viewModel.Cancel();
+        }
+    }
+
+    private void OnOpenHintClick(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is BigScreenFileBrowserViewModel viewModel)
+        {
+            viewModel.ActivateSelectedEntry();
+        }
+    }
+
+    private void OnBackHintClick(object? sender, PointerPressedEventArgs e)
     {
         if (DataContext is BigScreenFileBrowserViewModel viewModel)
         {

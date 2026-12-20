@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="XemuXManager.BigScreen.Views.BigScreenSettingsMenuPage">
+    <Grid RowDefinitions="*"
+          HorizontalAlignment="Stretch"
+          VerticalAlignment="Stretch"
+          Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
+        <StackPanel Width="720"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="18">
+            <TextBlock Text="Settings"
+                       FontSize="36"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center" />
+            <Button x:Name="SystemSettingsButton"
+                    Classes="settings-choice selected"
+                    Width="640"
+                    HorizontalAlignment="Center"
+                    MinHeight="110"
+                    Click="OnSystemSettingsClick">
+                <StackPanel Spacing="5">
+                    <TextBlock Text="System Settings"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="UI zoom, Big Screen startup, and theme"
+                               Classes="text-secondary"
+                               FontSize="15"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="XemuGlobalSettingsButton"
+                    Classes="settings-choice"
+                    Width="640"
+                    HorizontalAlignment="Center"
+                    MinHeight="110"
+                    Click="OnXemuGlobalSettingsClick">
+                <StackPanel Spacing="5">
+                    <TextBlock Text="Xemu Global Settings"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="Display, system files, performance, and emulator options"
+                               Classes="text-secondary"
+                               FontSize="15"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+    </Grid>
+    <UserControl.Styles>
+        <Style Selector="Button.settings-choice">
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Center" />
+            <Setter Property="VerticalContentAlignment"
+                    Value="Center" />
+            <Setter Property="Padding"
+                    Value="24,18" />
+            <Setter Property="Background"
+                    Value="{DynamicResource ControlFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness"
+                    Value="2" />
+            <Setter Property="CornerRadius"
+                    Value="10" />
+        </Style>
+        <Style Selector="Button.settings-choice.selected">
+            <Setter Property="Background"
+                    Value="{DynamicResource ControlFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            <Setter Property="BorderThickness"
+                    Value="3" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

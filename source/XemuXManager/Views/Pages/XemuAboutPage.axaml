@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="using:FluentIcons.Avalonia.Fluent"
              x:Class="XemuXManager.Views.Pages.XemuAboutPage">
     <Grid RowDefinitions="Auto,*"
           Margin="28"
@@ -19,14 +20,24 @@
                 BorderThickness="1"
                 CornerRadius="10">
             <StackPanel Spacing="18">
-                <Grid ColumnDefinitions="*,Auto"
+                <Grid ColumnDefinitions="*,Auto,Auto"
                       RowDefinitions="Auto,Auto,Auto"
-                      RowSpacing="12">
+                      RowSpacing="12"
+                      ColumnSpacing="8">
                     <TextBlock Text="Xemu X Manager Current Version"
                                FontWeight="SemiBold" />
                     <TextBlock x:Name="ManagerVersionText"
                                Grid.Column="1"
                                Text="Loading..." />
+                    <Button x:Name="ManagerUpdateButton"
+                            Grid.Column="2"
+                            Width="34"
+                            Height="30"
+                            Padding="0"
+                            ToolTip.Tip="Check for manager updates"
+                            Click="OnManagerUpdateClick">
+                        <icons:SymbolIcon Symbol="ArrowSync" />
+                    </Button>
                     <TextBlock Grid.Row="1"
                                Text="Installed Xemu Version"
                                FontWeight="SemiBold" />
@@ -34,6 +45,16 @@
                                Grid.Row="1"
                                Grid.Column="1"
                                Text="Checking..." />
+                    <Button x:Name="XemuUpdateButton"
+                            Grid.Row="1"
+                            Grid.Column="2"
+                            Width="34"
+                            Height="30"
+                            Padding="0"
+                            ToolTip.Tip="Check for Xemu updates"
+                            Click="OnXemuUpdateClick">
+                        <icons:SymbolIcon Symbol="ArrowSync" />
+                    </Button>
                     <TextBlock Grid.Row="2"
                                Text="Latest Xemu Version"
                                FontWeight="SemiBold" />
@@ -42,10 +63,6 @@
                                Grid.Column="1"
                                Text="Not checked" />
                 </Grid>
-                <Button x:Name="CheckVersionButton"
-                        Content="Check for Latest Xemu Version"
-                        HorizontalAlignment="Left"
-                        Click="OnCheckVersionClick" />
                 <TextBlock x:Name="StatusText"
                            TextWrapping="Wrap"
                            Opacity="0.8" />

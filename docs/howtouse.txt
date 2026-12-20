@@ -1,4 +1,4 @@
-﻿XEMU X MANAGER
+﻿XEMU X MANAGER 1.1.1
 XEMU AND BIG SCREEN HOW-TO
 
 Xemu X Manager is a standalone manager for Xemu (Original Xbox). The manager
@@ -30,6 +30,12 @@ from other manager installations under:
 
 2. XEMU LIBRARY
 
+The Directory selector is immediately to the left of the search box. The More
+(three-dot) menu contains Scan, Install Xemu, and Check for Updates. Install
+Xemu is hidden after Xemu is installed. The view button uses icons: four
+squares for Grid, horizontal lines for List, and two vertical cards for
+Carousel.
+
 Add game folders
 - Add Directory... adds another folder to the saved library folder list.
 - Scan Directory... replaces the saved folder list with the folder you choose.
@@ -42,11 +48,13 @@ Add game folders
 
 Browse and launch
 - Search by game name in the search box.
-- Use the view button to switch between grid and list layouts; adjust card size
-  with the zoom slider.
+- Use the view button to switch between Grid, List, and Carousel layouts;
+  adjust card size with the zoom slider.
 - Sort by name, compatibility, title ID, last played, or time played.
 - A game card shows available artwork, playtime, and compatibility information.
-  The compatibility summary at the bottom counts games by status.
+  The compatibility summary at the bottom counts games by status. Its dots
+  retain compatibility colors: red Broken, orange Intro, yellow Starts, green
+  Playable, blue Perfect, and gray Unknown.
 - Double-click a game or choose Launch from its right-click menu to start it.
 - Open Folder opens the folder containing the selected image.
 - Missing artwork or metadata may be unavailable for titles the database cannot
@@ -160,11 +168,15 @@ folders are retained. No files are deleted.
 5. BIG SCREEN MODE
 
 Open Big Screen from the main app's left navigation, or launch
-xemu-x-manager-bigscreen.exe from the extracted release folder. To start
-there each time, turn on Start in Big Screen in the manager's General Settings.
-Install Xemu, configure its system files, and add game folders in the desktop
-app first. Big Screen uses the same Xemu installation, saved library folders,
-and settings.
+xemu-x-manager-bigscreen.exe from the extracted release folder. To start it
+with the desktop app, enable Start Big Screen on Startup in desktop System
+Settings or Big Screen System Settings; both controls use the same saved value.
+Big Screen uses the same Xemu installation, saved library folders, and
+settings.
+
+Big Screen checks for Xemu, Boot ROM, BIOS, and HDD image before starting. If
+anything is missing, it remains on the startup message and lists exactly which
+items must be added to continue. Press B or Escape to close that message.
 
 Dashboard
 - The recent-games row shows up to eight most recently played Xemu games,
@@ -189,6 +201,11 @@ Xemu Library
   Compatibility counts are shown along the top.
 
 Xemu Settings
+- Press Start or Settings to open a centered Settings chooser with System
+  Settings and Xemu Global Settings. Use A to open the highlighted choice.
+- System Settings contains UI Zoom / Scale, Start Big Screen on Startup, and
+  Theme. It uses the same startup preference and theme as the desktop app.
+- Xemu Global Settings contains the global emulator settings on its own page.
 - Move up or down to select a row. Activate toggles a checkbox or opens an editor.
 - The selected row shows its description below the setting name for controller
   users. Hover over a row with a mouse to see the same description as a tooltip.
@@ -229,20 +246,38 @@ Game Details and Per-Game Settings
 The bottom hint bar shows the action available on the current screen. Common
 keyboard and controller mappings are:
   Keyboard arrows / gamepad D-pad : move through cards, rows, and menus
-  Enter or Space / gamepad A      : activate, select, or launch
+  Enter or Space / gamepad A      : activate, select, open a page, or launch
   Escape or B                     : go back or cancel
   X                                : screen-specific action (sort, save, or launch)
   Y                                : open game details
-  V / gamepad View                 : switch Xemu Library view
+  View / Select                    : switch Xemu Library view
+  Start / F2                       : open the Big Screen Settings chooser
 
 The meaning of X changes by screen; follow the on-screen hint. In particular,
 X saves on Xemu Settings and Per-Game Settings. B/Escape backs out of an editor
 before leaving its screen.
 In Big Screen, you can also click the displayed A, B, X, Y, View, and other
 controller-action hints at the bottom of a page to perform that action. This
-works throughout Big Screen, including Xemu pages and dialogs.
+works throughout Big Screen, including settings, keyboard controls, the file
+browser, game details, and dialogs. Focused settings cards are centered and
+use an accent border without changing their normal background fill.
 
-7. SETTINGS, FILES, AND TROUBLESHOOTING
+7. SYSTEM SETTINGS, THEMES, AND UPDATES
+
+- Desktop System Settings previews the Big Screen virtual keyboard and
+  controller hints while a theme is selected.
+- System, Light, Dark, AMOLED, Steam, and OGXBOX are shared by the desktop and
+  Big Screen applications. Backgrounds, overlays, controller hints, keyboard,
+  file browser, and settings focus borders respond to the selected theme.
+- The About page shows update icons beside the Xemu X Manager version and the
+  installed Xemu version. The manager icon opens the latest manager release
+  when an update is available; the Xemu icon checks and installs an available
+  Xemu update.
+- The About navigation tab turns red when either Xemu X Manager or Xemu has an
+  update available. Checks run automatically at desktop startup and again
+  when the About page opens.
+
+8. SETTINGS, FILES, AND TROUBLESHOOTING
 
 - Global settings are stored in the manager's Xemu folder at
   %LOCALAPPDATA%\Xemu-X-Manager\xemu\xemu.toml. Per-game profiles are kept in

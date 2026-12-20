@@ -2,11 +2,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="XemuXManager.BigScreen.Views.BigScreenXemuGameDetailsOverlay">
     <Grid>
-        <Border Background="#D8000000" />
+        <Border Background="{DynamicResource SmokeFillColorDefaultBrush}" />
         <Border Margin="28"
                 Padding="22"
-                Background="#F0101410"
-                BorderBrush="#995CCB1F"
+                Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}"
+                BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
                 BorderThickness="2"
                 CornerRadius="14">
             <Grid RowDefinitions="Auto,*"
@@ -49,8 +49,8 @@
                                    TextWrapping="Wrap" />
                     </StackPanel>
                     <Border Grid.Column="1"
-                            Background="#AA080B08"
-                            BorderBrush="#665CCB1F"
+                            Background="{DynamicResource ControlFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="10">
                         <Grid>
@@ -84,9 +84,9 @@
             <Setter Property="MinHeight"
                     Value="48" />
             <Setter Property="Background"
-                    Value="#CC111611" />
+                    Value="{DynamicResource ControlFillColorDefaultBrush}" />
             <Setter Property="BorderBrush"
-                    Value="#665CCB1F" />
+                    Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
         </Style>
         <Style Selector="Button.details-tab">
             <Setter Property="MinHeight"
@@ -98,55 +98,55 @@
         </Style>
         <Style Selector="Button.details-tab.selected">
             <Setter Property="Background"
-                    Value="#664A6B2B" />
+                    Value="{DynamicResource ControlFillColorDefaultBrush}" />
             <Setter Property="BorderBrush"
-                    Value="#FF5CCB1F" />
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
             <Setter Property="BorderThickness"
                     Value="2" />
         </Style>
         <Style Selector="Button.details-tab.active">
             <Setter Property="Background"
-                    Value="#884A6B2B" />
+                    Value="{DynamicResource ControlFillColorDefaultBrush}" />
             <Setter Property="BorderBrush"
-                    Value="#FF5CCB1F" />
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
             <Setter Property="BorderThickness"
                     Value="3" />
         </Style>
         <Style Selector="Button:focus">
             <Setter Property="Background"
-                    Value="#664A6B2B" />
+                    Value="{DynamicResource ControlFillColorDefaultBrush}" />
             <Setter Property="BorderBrush"
-                    Value="#FF5CCB1F" />
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
             <Setter Property="BorderThickness"
                     Value="2" />
         </Style>
         <Style Selector="TextBox:focus">
             <Setter Property="Background"
-                    Value="#331A2815" />
+                    Value="{DynamicResource ControlFillColorSecondaryBrush}" />
             <Setter Property="BorderBrush"
-                    Value="#FF5CCB1F" />
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
             <Setter Property="BorderThickness"
                     Value="2" />
         </Style>
         <Style Selector="ComboBox:focus">
             <Setter Property="Background"
-                    Value="#331A2815" />
+                    Value="{DynamicResource ControlFillColorSecondaryBrush}" />
             <Setter Property="BorderBrush"
-                    Value="#FF5CCB1F" />
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
             <Setter Property="BorderThickness"
                     Value="2" />
         </Style>
         <Style Selector="CheckBox:focus">
             <Setter Property="Background"
-                    Value="#664A6B2B" />
+                    Value="{DynamicResource ControlFillColorSecondaryBrush}" />
             <Setter Property="BorderBrush"
-                    Value="#FF5CCB1F" />
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
             <Setter Property="BorderThickness"
                     Value="2" />
         </Style>
         <Style Selector="Slider:focus">
             <Setter Property="Foreground"
-                    Value="#FF5CCB1F" />
+                    Value="{DynamicResource AccentFillColorDefaultBrush}" />
         </Style>
     </UserControl.Styles>
 </UserControl>

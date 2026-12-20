@@ -9,14 +9,31 @@
                        FontSize="48"
                        FontWeight="Bold"
                        HorizontalAlignment="Center" />
-            <TextBlock Text="Loading your Xemu library..."
+            <TextBlock x:Name="StartupMessageText"
+                       Text="Loading your Xemu library..."
                        Classes="text-secondary"
                        FontSize="20"
                        Opacity="0.8"
                        HorizontalAlignment="Center" />
-            <ProgressBar Width="360"
+            <TextBlock x:Name="MissingFilesText"
+                       IsVisible="False"
+                       MaxWidth="700"
+                       Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       HorizontalAlignment="Center" />
+            <ProgressBar x:Name="StartupProgressBar"
+                         Width="360"
                          Height="6"
                          IsIndeterminate="True" />
+            <TextBlock x:Name="StartupExitHintText"
+                       IsVisible="False"
+                       Text="Press B or Escape to close Big Screen."
+                       Classes="text-secondary"
+                       FontSize="16"
+                       HorizontalAlignment="Center" />
         </StackPanel>
     </Border>
 </UserControl>

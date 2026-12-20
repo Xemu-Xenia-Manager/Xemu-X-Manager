@@ -5,9 +5,9 @@
         <Grid.Styles>
             <Style Selector="Grid.settings-page Expander">
                 <Setter Property="Background"
-                        Value="#66101410" />
+                        Value="{DynamicResource ControlFillColorDefaultBrush}" />
                 <Setter Property="BorderBrush"
-                        Value="#443F8F2B" />
+                        Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
                 <Setter Property="BorderThickness"
                         Value="1" />
                 <Setter Property="CornerRadius"
@@ -25,41 +25,58 @@
                 <Setter Property="MinHeight"
                         Value="42" />
                 <Setter Property="Background"
-                        Value="#CC111611" />
+                        Value="{DynamicResource ControlFillColorDefaultBrush}" />
                 <Setter Property="BorderBrush"
-                        Value="#665CCB1F" />
+                        Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
             </Style>
             <Style Selector="Grid.settings-page Border.theme-picker">
                 <Setter Property="Background"
-                        Value="#B0101410" />
+                        Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
                 <Setter Property="BorderBrush"
-                        Value="#443F8F2B" />
+                        Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
                 <Setter Property="BorderThickness"
                         Value="1" />
             </Style>
             <Style Selector="Grid.settings-page Border.theme-picker.selected">
                 <Setter Property="Background"
-                        Value="#443F8F2B" />
+                        Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
                 <Setter Property="BorderBrush"
-                        Value="#FF5CCB1F" />
+                        Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                <Setter Property="BorderThickness"
+                        Value="2" />
+            </Style>
+            <Style Selector="Grid.settings-page Border.zoom-focus">
+                <Setter Property="Background"
+                        Value="Transparent" />
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness"
+                        Value="1" />
+            </Style>
+            <Style Selector="Grid.settings-page Border.zoom-focus.selected">
+                <Setter Property="Background"
+                        Value="Transparent" />
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource AccentFillColorDefaultBrush}" />
                 <Setter Property="BorderThickness"
                         Value="2" />
             </Style>
         </Grid.Styles>
-        <Border Background="#FF101410" />
+        <Border Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
         <Grid Margin="36,24,36,68"
               RowDefinitions="Auto,*,Auto"
               RowSpacing="12">
             <Border Grid.Row="0"
                     Padding="22,16"
-                    Background="#B0101410"
-                    BorderBrush="#665CCB1F"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="12">
                 <Grid ColumnDefinitions="*,Auto"
                       RowDefinitions="Auto,Auto">
                     <StackPanel Spacing="3">
-                        <TextBlock Text="Settings"
+                        <TextBlock x:Name="SettingsTitleText"
+                                   Text="Settings"
                                    FontSize="28"
                                    FontWeight="Bold" />
                         <TextBlock x:Name="SettingsSubtitleText"
@@ -69,11 +86,10 @@
                                    Opacity="0.8" />
                     </StackPanel>
                     <Border x:Name="ZoomFocusBorder"
+                            Classes="zoom-focus"
                             Grid.Column="1"
                             Grid.RowSpan="2"
                             Padding="10,6"
-                            BorderBrush="#443F8F2B"
-                            BorderThickness="1"
                             CornerRadius="8">
                         <StackPanel Orientation="Horizontal"
                                     VerticalAlignment="Center"
@@ -101,14 +117,14 @@
             </Border>
             <Border Grid.Row="1"
                     Padding="8"
-                    Background="#B0101410"
-                    BorderBrush="#443F8F2B"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="12">
                 <Grid>
                     <ContentControl x:Name="XemuSettingsHost" />
                     <Border x:Name="FileBrowserOverlay"
-                            Background="#B0000000"
+                            Background="{DynamicResource SmokeFillColorDefaultBrush}"
                             IsVisible="False">
                         <ContentControl x:Name="FileBrowserHost"
                                         MaxWidth="1100"

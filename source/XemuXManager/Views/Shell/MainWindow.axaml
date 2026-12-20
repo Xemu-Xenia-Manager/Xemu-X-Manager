@@ -46,13 +46,14 @@
                 </controls:FANavigationViewItem>
             </controls:FANavigationView.MenuItems>
             <controls:FANavigationView.FooterMenuItems>
-                <controls:FANavigationViewItem Content="Appearance"
-                                               Tag="Appearance">
+                <controls:FANavigationViewItem Content="System Settings"
+                                               Tag="SystemSettings">
                     <controls:FANavigationViewItem.IconSource>
                         <icons:SymbolIconSource Symbol="Settings" />
                     </controls:FANavigationViewItem.IconSource>
                 </controls:FANavigationViewItem>
-                <controls:FANavigationViewItem Content="About"
+                <controls:FANavigationViewItem x:Name="AboutNavigationItem"
+                                               Content="About"
                                                Tag="About">
                     <controls:FANavigationViewItem.IconSource>
                         <icons:SymbolIconSource Symbol="Info" />

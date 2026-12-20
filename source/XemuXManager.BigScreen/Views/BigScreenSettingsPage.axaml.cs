@@ -25,19 +25,27 @@ public partial class BigScreenSettingsPage : UserControl
     private bool _isZoomSelected;
     private bool _isThemeSelected;
     private bool _isLoadingTheme = true;
+    private readonly bool _globalOnly;
 
     public BigScreenSettingsPage()
-        : this(null)
+        : this(null, false)
     {
     }
 
     public BigScreenSettingsPage(GameEntry? game)
+        : this(game, false)
+    {
+    }
+
+    public BigScreenSettingsPage(GameEntry? game, bool globalOnly)
     {
         InitializeComponent();
+        _globalOnly = globalOnly;
         _displaySettings = XemuXManager.App.Services.GetRequiredService<XemuLibraryDisplaySettings>();
         _themeService = XemuXManager.App.Services.GetRequiredService<XemuThemeService>();
         _isPerGame = game is not null;
-        ThemePickerBorder.IsVisible = !_isPerGame;
+        ThemePickerBorder.IsVisible = !_isPerGame && !_globalOnly;
+        ZoomFocusBorder.IsVisible = !_isPerGame && !_globalOnly;
         ThemeComboBox.SelectedItem = ThemeComboBox.Items
             .OfType<ComboBoxItem>()
             .First(item => item.Tag?.ToString() == _themeService.CurrentTheme.ToString());
@@ -55,7 +63,16 @@ public partial class BigScreenSettingsPage : UserControl
         }
         else
         {
-            _ = LoadDisplaySettingsAsync();
+            SettingsSubtitleText.Text = _globalOnly
+                ? "Configure the global Xemu settings used by your games."
+                : SettingsSubtitleText.Text;
+            SettingsTitleText.Text = _globalOnly
+                ? "Xemu Global Settings"
+                : "Settings";
+            if (!_globalOnly)
+            {
+                _ = LoadDisplaySettingsAsync();
+            }
         }
     }
 
@@ -162,7 +179,7 @@ public partial class BigScreenSettingsPage : UserControl
             return;
         }
 
-        if (!_isPerGame && _isThemeSelected)
+        if (!_isPerGame && !_globalOnly && _isThemeSelected)
         {
             if (ThemeComboBox.IsDropDownOpen)
             {
@@ -185,7 +202,7 @@ public partial class BigScreenSettingsPage : UserControl
             return;
         }
 
-        if (!_isPerGame && _isZoomSelected)
+        if (!_isPerGame && !_globalOnly && _isZoomSelected)
         {
             if (horizontal != 0)
             {
@@ -201,6 +218,7 @@ public partial class BigScreenSettingsPage : UserControl
         }
 
         if (!_isPerGame
+            && !_globalOnly
             && vertical > 0
             && _settingsViewModel.Rows.Count > 0
             && ReferenceEquals(
@@ -211,7 +229,7 @@ public partial class BigScreenSettingsPage : UserControl
             return;
         }
 
-        if (!_isPerGame && vertical < 0 && _settingsViewModel.IsFirstRowSelected)
+        if (!_isPerGame && !_globalOnly && vertical < 0 && _settingsViewModel.IsFirstRowSelected)
         {
             SetZoomSelected(true);
             return;
@@ -340,11 +358,7 @@ public partial class BigScreenSettingsPage : UserControl
         }
 
         _isZoomSelected = selected;
-        ZoomFocusBorder.BorderBrush = new SolidColorBrush(
-            Color.Parse(selected ? "#FF5CCB1F" : "#443F8F2B"));
-        ZoomFocusBorder.BorderThickness = new Avalonia.Thickness(selected ? 2 : 1);
-        ZoomFocusBorder.Background = new SolidColorBrush(
-            Color.Parse(selected ? "#443F8F2B" : "#00000000"));
+        ZoomFocusBorder.Classes.Set("selected", selected);
     }
 
     private void SetThemeSelected(bool selected)

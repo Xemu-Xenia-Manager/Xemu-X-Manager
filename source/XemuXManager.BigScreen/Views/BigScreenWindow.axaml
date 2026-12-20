@@ -9,8 +9,8 @@
         <Border x:Name="NavigationBar"
                 Grid.Row="0"
                 Padding="24,16"
-                Background="#CC101410"
-                BorderBrush="#665CCB1F"
+                Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                 BorderThickness="0,0,0,1">
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="4">
@@ -50,17 +50,20 @@
                 Padding="12,7"
                 Background="Transparent"
                 BorderThickness="0"
-                IsHitTestVisible="False"
+                IsHitTestVisible="True"
                 IsVisible="False">
             <StackPanel Orientation="Horizontal"
                         HorizontalAlignment="Center"
                         Spacing="18">
                 <StackPanel x:Name="ControllerDpadHint"
                             Orientation="Horizontal"
-                            Spacing="7">
+                            Spacing="7"
+                            PointerPressed="OnControllerDpadHintClick">
                     <Border Padding="8,3"
                             Height="32"
-                            Background="#FF101010"
+                            Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
                             CornerRadius="7">
                         <TextBlock Text="D-PAD / L-STICK"
                                    FontSize="11"
@@ -76,10 +79,13 @@
                 </StackPanel>
                 <StackPanel x:Name="ControllerAHint"
                             Orientation="Horizontal"
-                            Spacing="7">
+                            Spacing="7"
+                            PointerPressed="OnControllerAHintClick">
                     <Border Width="32"
                             Height="32"
-                            Background="#FF101010"
+                            Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
                             CornerRadius="16">
                         <TextBlock Text="A"
                                    FontSize="12"
@@ -96,10 +102,13 @@
                 </StackPanel>
                 <StackPanel x:Name="ControllerXHint"
                             Orientation="Horizontal"
-                            Spacing="7">
+                            Spacing="7"
+                            PointerPressed="OnControllerXHintClick">
                     <Border Width="32"
                             Height="32"
-                            Background="#FF101010"
+                            Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
                             CornerRadius="16">
                         <TextBlock Text="X"
                                    FontSize="12"
@@ -116,10 +125,13 @@
                 </StackPanel>
                 <StackPanel x:Name="ControllerYHint"
                             Orientation="Horizontal"
-                            Spacing="7">
+                            Spacing="7"
+                            PointerPressed="OnControllerYHintClick">
                     <Border Width="32"
                             Height="32"
-                            Background="#FF101010"
+                            Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
                             CornerRadius="16">
                         <TextBlock Text="Y"
                                    FontSize="12"
@@ -136,10 +148,13 @@
                 </StackPanel>
                 <StackPanel x:Name="ControllerBHint"
                             Orientation="Horizontal"
-                            Spacing="7">
+                            Spacing="7"
+                            PointerPressed="OnControllerBHintClick">
                     <Border Width="32"
                             Height="32"
-                            Background="#FF101010"
+                            Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
                             CornerRadius="16">
                         <TextBlock Text="B"
                                    FontSize="12"
@@ -156,10 +171,13 @@
                 </StackPanel>
                 <StackPanel x:Name="ControllerSelectHint"
                             Orientation="Horizontal"
-                            Spacing="7">
+                            Spacing="7"
+                            PointerPressed="OnControllerSelectHintClick">
                     <Border Padding="8,3"
                             Height="32"
-                            Background="#FF101010"
+                            Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
                             CornerRadius="7">
                         <TextBlock Text="SELECT"
                                    FontSize="11"
@@ -175,10 +193,13 @@
                 </StackPanel>
                 <StackPanel x:Name="ControllerStartHint"
                             Orientation="Horizontal"
-                            Spacing="7">
+                            Spacing="7"
+                            PointerPressed="OnControllerStartHintClick">
                     <Border Padding="8,3"
                             Height="32"
-                            Background="#FF101010"
+                            Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
                             CornerRadius="7">
                         <TextBlock Text="START"
                                    FontSize="11"

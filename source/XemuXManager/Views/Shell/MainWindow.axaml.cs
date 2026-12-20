@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
 using FluentAvalonia.UI.Controls;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +17,9 @@ namespace XemuXManager.Views.Shell;
 public partial class MainWindow : Window, IXemuNavigationHost
 {
     private readonly XemuWindowLayoutSettings _windowLayoutSettings;
+    private readonly XemuSystemSettings _systemSettings;
+    private readonly XemuManagerUpdateService _managerUpdateService;
+    private readonly XemuBackend _backend;
     private readonly DispatcherTimer _shellStatusTimer;
     private XemuWindowLayout? _normalWindowLayout;
     private XemuLibraryView? _libraryView;
@@ -31,6 +35,9 @@ public partial class MainWindow : Window, IXemuNavigationHost
         };
         _shellStatusTimer.Tick += OnShellStatusTimerTick;
         _windowLayoutSettings = App.Services.GetRequiredService<XemuWindowLayoutSettings>();
+        _systemSettings = App.Services.GetRequiredService<XemuSystemSettings>();
+        _managerUpdateService = App.Services.GetRequiredService<XemuManagerUpdateService>();
+        _backend = App.Services.GetRequiredService<XemuBackend>();
         Opened += OnWindowOpened;
         PositionChanged += (_, _) => CaptureNormalWindowLayout();
         SizeChanged += (_, _) => CaptureNormalWindowLayout();
@@ -84,6 +91,11 @@ public partial class MainWindow : Window, IXemuNavigationHost
         }
 
         CaptureNormalWindowLayout();
+        _ = CheckForUpdatesAsync();
+        if (_systemSettings.StartBigScreenOnStartup)
+        {
+            LaunchBigScreen();
+        }
     }
 
     private void CaptureNormalWindowLayout()
@@ -178,19 +190,75 @@ public partial class MainWindow : Window, IXemuNavigationHost
             case "BigScreen":
                 LaunchBigScreen();
                 break;
-            case "Appearance":
+            case "SystemSettings":
                 PageHost.Content = new XemuAppearancePage();
                 break;
             case "About":
-                PageHost.Content = new XemuAboutPage();
+                XemuAboutPage aboutPage = new XemuAboutPage();
+                aboutPage.UpdateAvailabilityChanged += SetAboutUpdateAvailable;
+                PageHost.Content = aboutPage;
                 break;
         }
     }
 
-    private void LaunchBigScreen()
+    private async Task CheckForUpdatesAsync()
+    {
+        bool managerUpdateAvailable = false;
+        bool xemuUpdateAvailable = false;
+        Version managerVersion = typeof(MainWindow).Assembly.GetName().Version ?? new Version(0, 0, 0);
+
+        try
+        {
+            (_, managerUpdateAvailable) =
+                await _managerUpdateService.CheckForUpdateAsync(managerVersion);
+        }
+        catch (Exception ex)
+        {
+            Logger.Warning<MainWindow>("Could not check for the latest Xemu X Manager version.");
+            Logger.LogExceptionDetails<MainWindow>(ex);
+        }
+
+        try
+        {
+            xemuUpdateAvailable = await _backend.IsUpdateAvailableAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.Warning<MainWindow>("Could not check for the latest Xemu version.");
+            Logger.LogExceptionDetails<MainWindow>(ex);
+        }
+
+        SetAboutUpdateAvailable(managerUpdateAvailable || xemuUpdateAvailable);
+    }
+
+    private void SetAboutUpdateAvailable(bool updateAvailable)
+    {
+        if (updateAvailable)
+        {
+            AboutNavigationItem.Foreground = Brushes.Red;
+        }
+        else
+        {
+            AboutNavigationItem.ClearValue(TextBlock.ForegroundProperty);
+        }
+    }
+
+    private async void LaunchBigScreen()
     {
         try
         {
+            SetupCheckResult setup = await _backend.GetSetupStatusAsync();
+            if (!setup.Complete)
+            {
+                string missing = string.Join(
+                    ", ",
+                    setup.Steps.Where(step => !step.IsComplete).Select(step => step.Name));
+                ShowShellStatus(
+                    $"Add these to continue: {missing}.",
+                    FAInfoBarSeverity.Warning);
+                return;
+            }
+
             if (_bigScreenProcess is { HasExited: false })
             {
                 ShowShellStatus("Big Screen is already running.", FAInfoBarSeverity.Informational);
